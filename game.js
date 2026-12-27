@@ -4827,6 +4827,250 @@ function initShop() {
 }
 
 /* ==========================================================
+   ДРУЗІ БЕЗ СЕРВЕРА. Гравець ділиться посиланням-карткою свого героя (зірки, ступінь, одяг, значки),
+   а друг додає її у вкладку «Друзі» вікна «Успіхи». Картка — знімок на момент пересилання.
+   Пам'ять: одна компактна картка ≈ 250–400 байт на друга, максимум FRIENDS_MAX = 35 (≈ 12 КБ).
+   Картка = масив: [версія, id, прізвисько, герой, зірки, [одяг], маска значків (base36), [[гаманець, зірки]…], день]
+   Значки кодуються за номером в ACHIEVEMENTS (тому новий значок — лише в КІНЕЦЬ списку).
+   Окремий ключ localStorage 'math-owl-friends' — збереження гри не змінюється.
+   ========================================================== */
+const FRIENDS_KEY = 'math-owl-friends';
+const FRIENDS_MAX = 35;
+const FR = { store: null, open: null };
+
+function frLoad() {
+  if (FR.store) return FR.store;
+  let s = null;
+  try { s = JSON.parse(localStorage.getItem(FRIENDS_KEY)); } catch (e) { s = null; }
+  if (!s || typeof s !== 'object') s = {};
+  if (typeof s.id !== 'string' || s.id.length < 6) s.id = Math.random().toString(36).slice(2, 8) + Math.random().toString(36).slice(2, 5);
+  if (typeof s.nick !== 'string') s.nick = '';
+  s.f = Array.isArray(s.f) ? s.f.filter((c) => Array.isArray(c) && c[1]).slice(0, FRIENDS_MAX) : [];
+  FR.store = s;
+  return s;
+}
+function frSave() { try { localStorage.setItem(FRIENDS_KEY, JSON.stringify(FR.store)); } catch (e) { /* без збереження теж працює */ } }
+
+const frDay = () => Math.floor(Date.now() / 864e5);
+const frClean = (t) => String(t || '').replace(/[\u0000-\u001f<>&"'`\\]/g, '').replace(/\s+/g, ' ').trim().slice(0, 14);
+const frNick = () => frLoad().nick || (CHAR.def ? CHAR.def.name.nom : 'Гравець');
+
+/* ---------- Картка ---------- */
+function frMask() {
+  let m = 0n;
+  ACHIEVEMENTS.forEach((a, i) => { if (G.badges[a.id]) m |= 1n << BigInt(i); });
+  return m.toString(36);
+}
+function frMyCard() {
+  const wallets = NODE_LIST.filter((n) => n.wallet && n.id !== ROOT_ID)
+    .map((n) => [n.id, nodeStats(n.id).stars]).filter((w) => w[1] > 0)
+    .sort((a, b) => b[1] - a[1]).slice(0, 4);
+  return [1, frLoad().id, frNick(), CHAR.id, totalStars(), G.worn.slice(0, 12), frMask(), wallets, frDay()];
+}
+
+const frB64 = (s) => btoa(String.fromCharCode(...new TextEncoder().encode(s))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const frUnB64 = (b) => new TextDecoder().decode(Uint8Array.from(atob(b.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0)));
+const frEncode = (card) => frB64(JSON.stringify(card));
+
+/* Перевірка чужої картки: усе, що не схоже на правду, відкидаємо */
+function frDecode(code) {
+  try {
+    const c = JSON.parse(frUnB64(code));
+    if (!Array.isArray(c) || c[0] !== 1) return null;
+    const id = String(c[1] || '').replace(/[^a-z0-9]/g, '').slice(0, 12);
+    const stars = Math.max(0, Math.min(99999, parseInt(c[4], 10) || 0));
+    if (id.length < 6) return null;
+    const worn = (Array.isArray(c[5]) ? c[5] : []).filter((k) => typeof k === 'string' && ITEM_BY_ID[k]).slice(0, 12);
+    const mask = /^[0-9a-z]{1,20}$/.test(String(c[6])) ? String(c[6]) : '0';
+    const wallets = (Array.isArray(c[7]) ? c[7] : []).filter((w) => Array.isArray(w) && typeof w[0] === 'string' && NODES[w[0]])
+      .map((w) => [w[0], Math.max(0, Math.min(99999, parseInt(w[1], 10) || 0))]).slice(0, 4);
+    return [1, id, frClean(c[2]) || 'Друг', CHARACTER_BY_ID[c[3]] ? c[3] : (CHARACTER_BY_ID.owl ? 'owl' : CHARACTERS[0].id), stars, worn, mask, wallets, parseInt(c[8], 10) || frDay()];
+  } catch (e) { return null; }
+}
+
+const frBadges = (card) => {
+  let m = 0n; try { m = BigInt.asUintN(64, [...String(card[6])].reduce((a, ch) => a * 36n + BigInt(parseInt(ch, 36)), 0n)); } catch (e) { m = 0n; }
+  return ACHIEVEMENTS.filter((a, i) => (m >> BigInt(i)) & 1n);
+};
+const frStage = (card) => { const def = CHARACTER_BY_ID[card[3]] || CHARACTERS[0]; return { def, stage: stageFor(def, card[4]) }; };
+const frLink = (card) => location.href.split('#')[0] + '#f=' + frEncode(card);
+
+/* ---------- Малюнок героя друга (окремий від головного #char-art) ---------- */
+function frArt(card, cls) {
+  const { def, stage } = frStage(card);
+  const svg = document.createElementNS(SVG_NS, 'svg');
+  svg.setAttribute('viewBox', '0 -20 200 250');
+  svg.setAttribute('class', 'char ' + (cls || ''));
+  const root = document.createElementNS(SVG_NS, 'g');
+  const sc = stage.scale || 1;
+  root.setAttribute('transform', `translate(100 222) scale(${sc}) translate(-100 -222)`);
+  const body = document.createElementNS(SVG_NS, 'g');
+  parseSvg(def.svg).forEach((n) => body.appendChild(n));
+  root.appendChild(body);
+  if (stage.extra) { const ex = document.createElementNS(SVG_NS, 'g'); parseSvg(stage.extra).forEach((n) => ex.appendChild(n)); root.appendChild(ex); }
+  svg.appendChild(root);
+  const addItems = () => card[5].forEach((k) => {
+    const it = ITEM_BY_ID[k];
+    if (!it || !artOf(it) || root.querySelector('.acc-' + k)) return;
+    const g = document.createElementNS(SVG_NS, 'g');
+    g.setAttribute('class', 'acc on acc-' + k);
+    const tr = (def.slotTransforms || {})[it.slot];
+    if (tr) g.setAttribute('transform', tr);
+    parseSvg(artOf(it)).forEach((n) => g.appendChild(n));
+    root.appendChild(g);
+  });
+  addItems();
+  const miss = card[5].filter((k) => ITEM_BY_ID[k] && !artOf(ITEM_BY_ID[k]));
+  if (miss.length) ensureItemArt(miss).then(addItems);    // малюнки одягу підвантажуються лише для друзів, яких відкрили
+  return svg;
+}
+
+/* ---------- Додавання друга ---------- */
+function frAdd(card) {
+  const st = frLoad();
+  const i = st.f.findIndex((c) => c[1] === card[1]);
+  if (i >= 0) { st.f[i] = card; frSave(); return 'updated'; }
+  if (st.f.length >= FRIENDS_MAX) return 'full';
+  st.f.push(card); frSave(); return 'added';
+}
+
+function frAgo(day) {
+  const d = frDay() - day;
+  return d <= 0 ? 'сьогодні' : d === 1 ? 'вчора' : d < 5 ? `${d} дні тому` : `${d} днів тому`;
+}
+
+/* Розділ «Друзі» у вікні «Успіхи» */
+function renderFriends(body) {
+  const st = frLoad();
+  const mine = frMyCard();
+  body.appendChild(elx('h3', 'st-h', `👥 Друзі: ${st.f.length} з ${FRIENDS_MAX}`));
+  const sec = elx('div', 'fr-box');
+
+  const meRow = elx('div', 'fr-me');
+  const nick = document.createElement('input');
+  nick.className = 'fr-nick'; nick.maxLength = 14; nick.placeholder = 'Моє прізвисько'; nick.value = st.nick;
+  nick.setAttribute('aria-label', 'Моє прізвисько');
+  nick.addEventListener('change', () => { st.nick = frClean(nick.value); nick.value = st.nick; frSave(); renderStatus(); });
+  meRow.appendChild(nick);
+  meRow.appendChild(elx('div', 'fr-note', 'Пиши прізвисько, а не справжнє ім’я. Друзі побачать лише те, що ти їм надішлеш.'));
+  const btns = elx('div', 'fr-btns');
+  const share = elx('button', 'mini-btn fr-share', '📤 Поділитися героєм'); share.type = 'button';
+  const copy = elx('button', 'mini-btn', '📋 Копіювати посилання'); copy.type = 'button';
+  const msg = elx('div', 'fr-msg'); msg.setAttribute('role', 'status');
+  const stg = frStage(mine);
+  const text = `${CHAR.def.icon} ${frNick()}: ${mine[4]} ⭐, «${stg.stage.title}». Обжени мене у грі!`;
+  const manual = (url) => {            // якщо буфер недоступний — показуємо посилання для ручного копіювання
+    const inp = document.createElement('input'); inp.className = 'fr-link'; inp.readOnly = true; inp.value = url;
+    msg.textContent = 'Скопіюй посилання і надішли другові:'; msg.appendChild(inp); inp.focus(); inp.select();
+  };
+  share.addEventListener('click', async () => {
+    SFX.click();
+    const url = frLink(frMyCard());
+    if (navigator.share) { try { await navigator.share({ title: 'Світ знань', text, url }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+    try { await navigator.clipboard.writeText(text + ' ' + url); msg.textContent = '✅ Посилання скопійовано — встав його в месенджер!'; } catch (e) { manual(url); }
+  });
+  copy.addEventListener('click', async () => {
+    SFX.click();
+    const url = frLink(frMyCard());
+    try { await navigator.clipboard.writeText(url); msg.textContent = '✅ Посилання скопійовано!'; } catch (e) { manual(url); }
+  });
+  btns.appendChild(share); btns.appendChild(copy);
+  meRow.appendChild(btns); meRow.appendChild(msg);
+  sec.appendChild(meRow);
+
+  /* рейтинг: я + друзі за зірками */
+  const rows = st.f.map((c) => ({ c, me: false })).concat([{ c: mine, me: true }]).sort((a, b) => b.c[4] - a.c[4]);
+  const list = elx('div', 'fr-list');
+  rows.forEach((r, i) => list.appendChild(frRow(r.c, r.me, i + 1, mine[4])));
+  sec.appendChild(list);
+  if (!st.f.length) sec.appendChild(elx('div', 'fr-empty', 'Поки що друзів немає. Надішли своє посилання — і попроси надіслати тобі своє!'));
+  body.appendChild(sec);
+}
+
+function frRow(c, isMe, place, myStars) {
+  const { def, stage } = frStage(c);
+  const row = elx('div', 'fr-row' + (isMe ? ' me' : ''));
+  const head = elx('button', 'fr-head'); head.type = 'button';
+  head.appendChild(elx('span', 'fr-place', place === 1 ? '🥇' : place === 2 ? '🥈' : place === 3 ? '🥉' : String(place)));
+  head.appendChild(frArt(c, 'fr-mini'));
+  const info = elx('span', 'fr-info');
+  info.appendChild(elx('span', 'fr-name', `${c[2]}${isMe ? ' (я)' : ''}`));
+  info.appendChild(elx('span', 'fr-sub', `${def.icon} ${stage.title} · 🏅 ${frBadges(c).length}`));
+  head.appendChild(info);
+  const right = elx('span', 'fr-stars', `⭐ ${c[4]}`);
+  if (!isMe) {
+    const d = c[4] - myStars;
+    right.appendChild(elx('small', d > 0 ? 'ahead' : 'behind', d > 0 ? `попереду на ${d}` : d < 0 ? `ти попереду на ${-d}` : 'нарівні'));
+  }
+  head.appendChild(right);
+  row.appendChild(head);
+
+  const det = elx('div', 'fr-det'); det.hidden = FR.open !== c[1];
+  head.addEventListener('click', () => { SFX.click(); FR.open = FR.open === c[1] ? null : c[1]; renderStatus(); });
+  if (!det.hidden) {
+    const big = frArt(c, 'fr-big');
+    det.appendChild(big);
+    const t = elx('div', 'fr-det-info');
+    if (c[7].length) t.appendChild(elx('div', 'fr-line', c[7].map((w) => `${NODES[w[0]].icon} ${NODES[w[0]].title}: ${w[1]} ⭐`).join('  ·  ')));
+    const bs = frBadges(c);
+    t.appendChild(elx('div', 'fr-line', bs.length ? 'Значки: ' + bs.map((a) => a.icon).join(' ') : 'Значків поки немає'));
+    t.appendChild(elx('div', 'fr-line', c[5].length ? 'Одяг: ' + c[5].map((k) => `${ITEM_BY_ID[k].icon} ${ITEM_BY_ID[k].name}`).join(', ') : 'Без аксесуарів'));
+    if (!isMe) {
+      t.appendChild(elx('div', 'fr-line muted', `Оновлено: ${frAgo(c[8])}. Щоб побачити нові успіхи, попроси друга надіслати посилання ще раз.`));
+      const del = elx('button', 'mini-btn fr-del', '🗑 Видалити з друзів'); del.type = 'button';
+      let sure = false;
+      del.addEventListener('click', () => {
+        if (!sure) { sure = true; del.textContent = 'Точно видалити? Натисни ще раз'; return; }
+        const st = frLoad(); st.f = st.f.filter((x) => x[1] !== c[1]); frSave(); FR.open = null; SFX.click(); renderStatus();
+      });
+      t.appendChild(del);
+    }
+    det.appendChild(t);
+  }
+  row.appendChild(det);
+  return row;
+}
+
+/* ---------- Отримання посилання від друга ---------- */
+function frHandleHash() {
+  const m = /^#f=([A-Za-z0-9_-]+)$/.exec(location.hash || '');
+  if (!m) return;
+  try { history.replaceState(null, '', location.href.split('#')[0]); } catch (e) { /* ігноруємо */ }
+  const card = frDecode(m[1]);
+  const box = $('friend-body');
+  box.innerHTML = '';
+  if (!card) { box.appendChild(elx('p', 'fr-note', 'Це посилання не схоже на картку друга. Попроси надіслати ще раз.')); openModal('modal-friend'); return; }
+  const st = frLoad();
+  const own = card[1] === st.id;
+  const known = st.f.some((c) => c[1] === card[1]);
+  const full = !known && st.f.length >= FRIENDS_MAX;
+  const { def, stage } = frStage(card);
+  box.appendChild(frArt(card, 'fr-big center'));
+  box.appendChild(elx('div', 'fr-name big', `${card[2]}`));
+  box.appendChild(elx('div', 'fr-sub', `${def.icon} ${stage.title} · ⭐ ${card[4]} · 🏅 ${frBadges(card).length}`));
+  const res = elx('div', 'fr-msg');
+  const go = elx('button', 'big-btn', own ? 'Це ти! 🙂' : known ? '🔄 Оновити картку' : '➕ Додати в друзі'); go.type = 'button';
+  if (own) go.disabled = true;
+  if (full) { go.disabled = true; res.textContent = `У тебе вже ${FRIENDS_MAX} друзів. Видали когось у «Успіхи» і відкрий посилання ще раз.`; }
+  go.addEventListener('click', () => {
+    SFX.click();
+    const r = frAdd(card);
+    res.textContent = r === 'added' ? '🎉 Тепер ви друзі! Дивись у «Успіхи».' : r === 'updated' ? '✅ Картку оновлено!' : 'Місця немає.';
+    go.disabled = true;
+    if (r !== 'full') { SFX.correct(); celebrate(null, false); }
+  });
+  box.appendChild(go);
+  box.appendChild(res);
+  openModal('modal-friend');
+}
+
+function initFriends() {
+  frLoad();
+  frHandleHash();
+  window.addEventListener('hashchange', frHandleHash);
+}
+
+/* ==========================================================
    ЕКРАН «УСПІХИ»: помічник, значки, загальний статус по всьому дереву.
    Кожен вузол (клас, предмет, тема…) показує власні ⭐, а гаманці
    (клас/хобі) — ще й баланс, зароблене, витрачене та звання.
@@ -4947,6 +5191,9 @@ function renderStatus() {
   childrenOf(ROOT_ID).forEach((n) => tree.appendChild(statusNode(n, openIds)));
   body.appendChild(tree);
 
+  /* друзі */
+  renderFriends(body);
+
   /* значки */
   const got = ACHIEVEMENTS.filter((a) => G.badges[a.id]).length;
   body.appendChild(elx('h3', 'st-h', `Значки: ${got} з ${ACHIEVEMENTS.length}`));
@@ -5053,6 +5300,7 @@ function init() {
   bindEvents();
   initShop();
   initStatus();
+  initFriends();
   initProgressUI();
   initTheme();
   initHome();

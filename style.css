@@ -1067,3 +1067,34 @@ body.on-home .mascot-wrap { display: none; }
   .home-go { font-size: 32px; padding: 10px 36px; }
 }
 @media (prefers-reduced-motion: reduce) { .home-char, .home-bubble.pop { animation: none; } }
+
+/* ---------- Друзі (у «Успіхи») ---------- */
+.fr-box { background: var(--surf-soft); border-radius: 22px; padding: 12px 14px; display: grid; gap: 10px; }
+.fr-me { display: grid; gap: 8px; }
+.fr-nick { font: inherit; font-size: 22px; font-weight: 800; padding: 8px 14px; border: 3px solid var(--line); border-radius: 16px; background: var(--white); color: var(--ink); max-width: 280px; }
+.fr-note { font-size: 16px; color: var(--muted); font-weight: 700; }
+.fr-btns { display: flex; gap: 10px; flex-wrap: wrap; }
+.fr-share { background: var(--brand); color: #fff; border-color: var(--brand-dark); }
+.fr-msg { font-size: 18px; font-weight: 700; min-height: 0; color: var(--brand-text); }
+.fr-link { display: block; width: 100%; margin-top: 6px; font: inherit; font-size: 15px; padding: 8px; border: 2px solid var(--line); border-radius: 12px; background: var(--white); color: var(--ink); }
+.fr-list { display: grid; gap: 8px; }
+.fr-row { background: var(--white); border: 3px solid var(--line); border-radius: 18px; overflow: hidden; }
+.fr-row.me { border-color: var(--brand); }
+.fr-head { width: 100%; display: flex; align-items: center; gap: 10px; padding: 6px 12px; font: inherit; color: var(--ink); background: transparent; border: 0; cursor: pointer; text-align: left; }
+.fr-place { width: 32px; text-align: center; font-size: 22px; font-weight: 800; flex-shrink: 0; }
+.fr-mini { width: 56px; height: 62px; flex-shrink: 0; }
+.fr-info { display: grid; flex: 1; min-width: 0; }
+.fr-name { font-size: 22px; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fr-name.big { font-size: 30px; text-align: center; }
+.fr-sub { font-size: 16px; color: var(--muted); font-weight: 700; }
+.fr-stars { display: grid; text-align: right; font-size: 22px; font-weight: 800; white-space: nowrap; }
+.fr-stars small { font-size: 13px; font-weight: 700; }
+.fr-stars .ahead { color: #d9531e; } .fr-stars .behind { color: #2e9a5b; }
+.fr-det { display: flex; gap: 14px; align-items: center; padding: 6px 14px 14px; flex-wrap: wrap; }
+.fr-big { width: 150px; flex-shrink: 0; }
+.fr-big.center { display: block; margin: 0 auto; }
+.fr-det-info { flex: 1; min-width: 220px; display: grid; gap: 6px; }
+.fr-line { font-size: 18px; font-weight: 700; } .fr-line.muted { color: var(--muted); font-size: 15px; }
+.fr-del { justify-self: start; }
+.fr-empty { text-align: center; font-size: 18px; font-weight: 700; color: var(--muted); }
+.friend-body { display: grid; gap: 10px; justify-items: center; text-align: center; }

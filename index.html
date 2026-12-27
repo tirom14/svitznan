@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Світ знань</title>
-  <link rel="stylesheet" href="style.css?v=17">
+  <link rel="stylesheet" href="style.css?v=18">
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <meta name="theme-color" content="#2f6fed">
@@ -155,6 +155,15 @@
     </div>
   </div>
 
+  <!-- ============ Картка друга (з посилання) ============ -->
+  <div id="modal-friend" class="modal" hidden>
+    <div class="modal-box">
+      <button class="modal-close" type="button" data-close aria-label="Закрити">✖</button>
+      <h2 class="modal-title">Новий друг!</h2>
+      <div id="friend-body" class="friend-body"></div>
+    </div>
+  </div>
+
   <!-- ============ Збереження прогресу ============ -->
   <div id="modal-progress" class="modal" hidden>
     <div class="modal-box">
@@ -208,7 +217,7 @@
   <!-- Шар для конфетті та зірочок -->
   <div id="confetti-layer" class="confetti-layer" aria-hidden="true"></div>
 
-  <script src="game.js?v=17" defer></script>
+  <script src="game.js?v=18" defer></script>
   <script>
     /* Режим «застосунок» та офлайн — лише коли гра відкрита з сайту (http/https) */
     if ("serviceWorker" in navigator && /^https?:/.test(location.protocol)) {
