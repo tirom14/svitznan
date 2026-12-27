@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Світ знань</title>
-  <link rel="stylesheet" href="style.css?v=12">
+  <link rel="stylesheet" href="style.css?v=17">
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <meta name="theme-color" content="#2f6fed">
@@ -22,7 +22,7 @@
   <!-- ============ Верхня панель (навігація платформи) ============ -->
   <header class="hud">
     <div class="hud-inner">
-      <div class="logo">
+      <div class="logo" id="logo-home" role="button" tabindex="0" title="На головну">
         <span class="logo-mark">∑</span>
         <span class="logo-text">Світ <b>знань</b></span>
       </div>
@@ -40,8 +40,26 @@
   <div id="app">
     <main>
 
-      <!-- ============ Екран 1: карта рівнів ============ -->
-      <section id="screen-map" class="screen active">
+      <!-- ============ Екран 0: головна — привітання від помічника ============ -->
+      <section id="screen-home" class="screen active">
+        <div class="home">
+          <div id="home-bubble" class="home-bubble" aria-live="polite"></div>
+          <button id="home-char" class="home-char" type="button" aria-label="Привітатися з помічником">
+            <svg class="char" viewBox="0 -20 200 250" aria-hidden="true"><use href="#char-art"/></svg>
+          </button>
+          <div class="home-mood" role="group" aria-label="Як настрій?">
+            <span class="home-mood-q">Як настрій?</span>
+            <button type="button" class="mood-btn" data-mood="good" aria-label="Чудово">😄</button>
+            <button type="button" class="mood-btn" data-mood="ok" aria-label="Нормально">🙂</button>
+            <button type="button" class="mood-btn" data-mood="sleepy" aria-label="Сонно">😴</button>
+          </div>
+          <button id="home-go" class="home-go" type="button">🚀 Поїхали!</button>
+          <div id="home-quick" class="home-quick" role="group" aria-label="Швидкий вибір"></div>
+        </div>
+      </section>
+
+      <!-- ============ Екран 1: вибір класу чи хобі, карта рівнів ============ -->
+      <section id="screen-map" class="screen">
 
         <div class="hero">
           <div class="hero-text">
@@ -190,7 +208,7 @@
   <!-- Шар для конфетті та зірочок -->
   <div id="confetti-layer" class="confetti-layer" aria-hidden="true"></div>
 
-  <script src="game.js?v=12" defer></script>
+  <script src="game.js?v=17" defer></script>
   <script>
     /* Режим «застосунок» та офлайн — лише коли гра відкрита з сайту (http/https) */
     if ("serviceWorker" in navigator && /^https?:/.test(location.protocol)) {
