@@ -318,7 +318,14 @@ const ART_DIR = 'art/';
 const ITEM_ART = {};
 const artLoads = {};
 function provideArt(id, svg) { ITEM_ART[id] = svg; }
-const artOf = (it) => it.svg || ITEM_ART[it.id] || '';
+const ART_FAILED = {};
+const SLOT_SPOT = { head: [100, 30], face: [100, 92], eyes: [100, 88], neck: [100, 142], back: [100, 175] };
+/* Запасний малюнок, якщо файл art/<id>.js не знайдено: емодзі аксесуара на місці його слота (одяг усе одно видно) */
+function fallbackArt(it) {
+  const [x, y] = SLOT_SPOT[it.slot] || [100, 120];
+  return `<text x="${x}" y="${y}" font-size="54" text-anchor="middle" dominant-baseline="middle">${it.icon}</text>`;
+}
+const artOf = (it) => it.svg || ITEM_ART[it.id] || (ART_FAILED[it.id] ? fallbackArt(it) : '');
 function ensureItemArt(ids) {
   return Promise.all(ids.map((id) => {
     const it = ITEM_BY_ID[id];
@@ -328,7 +335,12 @@ function ensureItemArt(ids) {
       const sc = document.createElement('script');
       sc.src = ART_DIR + id + '.js';
       sc.onload = () => resolve(true);
-      sc.onerror = () => { delete artLoads[id]; console.error('Немає малюнка аксесуара: ' + sc.src); resolve(false); };
+      sc.onerror = () => {
+        delete artLoads[id]; ART_FAILED[id] = true;
+        console.error('Немає малюнка аксесуара: ' + sc.src);
+        if (!ART_FAILED._said && typeof say === 'function') { ART_FAILED._said = true; say('Не знайшов малюнки одягу. Поклади папку art поруч з index.html.'); }
+        resolve(false);
+      };
       document.head.appendChild(sc);
     });
     return artLoads[id];
@@ -454,6 +466,7 @@ function registerCharacter(def) {
   const ch = Object.assign({ icon: '🙂', slotTransforms: {}, voice: {}, stages: [{ at: 0, id: 'base', title: def.name ? def.name.nom : def.id, scale: 1 }], bands: null }, def);
   ch.stages.sort((a, b) => a.at - b.at);
   CHARACTERS.push(ch);
+  CHARACTERS.sort((a, b) => (a.order || 99) - (b.order || 99));      // порядок у виборі помічника
   CHARACTER_BY_ID[ch.id] = ch;
 }
 
@@ -2312,6 +2325,117 @@ registerCourse({
   ] });
 })();
 
+/* Спільне для нових помічників: однакова сітка 200×250 (очі ~y82, шия ~y134, лапки y217), тому весь одяг пасує всім.
+   makeStages(назви×5, [колір1, колір2]) — п'ять ступенів дорослішання (за зірками 0/40/150/400/800) із коштовністю на грудях. */
+function makeStages(prefix, titles, gem) {
+  const at = [0, 40, 150, 400, 800], sc = [0.82, 0.88, 0.94, 1.0, 1.04];
+  const d1 = `<path d="M88 150 l12 -14 l12 14 l-12 14 Z" fill="${gem[0]}" stroke="${gem[1]}" stroke-width="3"/>`;
+  const d2 = d1 + `<circle cx="100" cy="150" r="4" fill="#FFD54F"/>`;
+  const d3 = `<path d="M80 144 l20 -20 l20 20 l-20 20 Z" fill="${gem[0]}" stroke="${gem[1]}" stroke-width="3"/><circle cx="100" cy="144" r="5" fill="#FFD54F"/>`;
+  const extra = [null, null, d1, d2, d3];
+  return titles.map((title, i) => Object.assign({ at: at[i], id: prefix + i, title, scale: sc[i] }, extra[i] ? { extra: extra[i] } : {}));
+}
+
+/* ПОМІЧНИК: Ведмежатко — добре, повільне й медове. */
+registerCharacter({
+  id: 'bear', icon: '🐻', order: 4, swatch: '#D9A15B',
+  name: { nom: 'Ведмежатко', gen: 'Ведмежатка', dat: 'Ведмежатку', acc: 'Ведмежатко', ins: 'Ведмежатком' },
+  svg: `
+    <circle cx="48" cy="38" r="22" fill="#B97F3E"/><circle cx="152" cy="38" r="22" fill="#B97F3E"/>
+    <circle cx="48" cy="38" r="11" fill="#F6E3C0"/><circle cx="152" cy="38" r="11" fill="#F6E3C0"/>
+    <ellipse cx="100" cy="125" rx="72" ry="88" fill="#D9A15B"/>
+    <path d="M32 118 Q6 160 40 197 Q54 160 48 124 Z" fill="#B97F3E"/><path d="M168 118 Q194 160 160 197 Q146 160 152 124 Z" fill="#B97F3E"/>
+    <ellipse cx="100" cy="158" rx="46" ry="54" fill="#F6E3C0"/>
+    <ellipse cx="100" cy="112" rx="32" ry="24" fill="#F6E3C0"/>
+    <circle cx="70" cy="82" r="10" fill="#2b2b3a"/><circle cx="130" cy="82" r="10" fill="#2b2b3a"/>
+    <circle cx="73" cy="78" r="3.5" fill="#fff"/><circle cx="133" cy="78" r="3.5" fill="#fff"/>
+    <ellipse cx="100" cy="102" rx="12" ry="9" fill="#3E2723"/>
+    <path d="M100 111 Q100 124 88 126 M100 111 Q100 124 112 126" stroke="#3E2723" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <circle cx="48" cy="108" r="8" fill="#FF8A80" opacity=".5"/><circle cx="152" cy="108" r="8" fill="#FF8A80" opacity=".5"/>
+    <ellipse cx="72" cy="217" rx="19" ry="8" fill="#B97F3E"/><ellipse cx="128" cy="217" rx="19" ry="8" fill="#B97F3E"/>`,
+  stages: makeStages('bear', ['Ведмежатко', 'Молодий ведмідь', 'Ведмідь-силач', 'Мудрий ведмідь', 'Ведмідь-герой'], ['#FFD54F', '#F9A825']),
+  voice: {
+    hello: ['Ого, привіт! Я саме думав про мед.', 'Привіт-привіт! Сідай, не поспішай.', 'Здоров! Вчимось, а потім — мед.'],
+    praise: ['Рррр-правильно!', 'Ух ти! Заслужив медову зірочку!', 'Оце так! Аж лапи сплеснув.', 'Молодчина!'],
+    wrong1: ['Хм, не зовсім. Подивись на підказку.', 'Нічого, ведмеді теж не одразу в барліг потрапляють.', 'Ще спроба — медова!'],
+    wrong2: ['Подумай повільно. Повільно — не значить погано.', 'Читай підказку. Вона солодка, як мед.'],
+    nudge: ['Я тут. Нікуди не поспішаю.', 'Підказка є. Вона лапу не кусає.', 'Тихенько чекаю, не хвилюйся.'],
+    owlTap: ['Ррр, привіт!', 'Ой, лоскотно в лапі!', 'Обійми — це теж корисно.'],
+    owlTapMany: ['Годі, бо скотимось з гори!', 'Ха-ха, я ж великий, а лоскотний!'],
+    grow: ['Я виріс! Ще трохи — і в барліг не влізу.', 'Дякую, що вчишся зі мною!']
+  }
+});
+registerGreetings('bear', ['Привіт! Тут пахне медом. Це точно не від мене.', 'Ррр-привіт! Знання — як мед: чим більше, тим краще.', 'Я трохи сонний, але ради тебе прокинувся!', 'Лапу даю! Тобто — вітаю.', 'Ходімо повільно, але впевнено. По-ведмежому.', 'Барліг теплий, зірки на місці — можна починати.']);
+
+/* ПОМІЧНИК: Кошеня — лагідне, трохи вередливе й дуже вусате. */
+registerCharacter({
+  id: 'cat', icon: '🐱', order: 3, swatch: '#9AA7B8',
+  name: { nom: 'Кошеня', gen: 'Кошеняти', dat: 'Кошеняті', acc: 'Кошеня', ins: 'Кошеням' },
+  svg: `
+    <path d="M150 190 Q214 200 198 130 Q190 172 150 172 Z" fill="#7B8798"/>
+    <path d="M34 62 L42 8 L86 42 Z" fill="#9AA7B8"/><path d="M166 62 L158 8 L114 42 Z" fill="#9AA7B8"/>
+    <path d="M46 50 L48 24 L70 40 Z" fill="#F4A6B7"/><path d="M154 50 L152 24 L130 40 Z" fill="#F4A6B7"/>
+    <ellipse cx="100" cy="125" rx="72" ry="88" fill="#9AA7B8"/>
+    <path d="M32 118 Q6 160 40 197 Q54 160 48 124 Z" fill="#7B8798"/><path d="M168 118 Q194 160 160 197 Q146 160 152 124 Z" fill="#7B8798"/>
+    <path d="M100 40 v20 M86 44 v14 M114 44 v14" stroke="#7B8798" stroke-width="5" stroke-linecap="round"/>
+    <ellipse cx="100" cy="158" rx="46" ry="54" fill="#F1F4F8"/>
+    <circle cx="70" cy="84" r="22" fill="#fff"/><circle cx="130" cy="84" r="22" fill="#fff"/>
+    <ellipse cx="72" cy="86" rx="6" ry="14" fill="#2b2b3a"/><ellipse cx="128" cy="86" rx="6" ry="14" fill="#2b2b3a"/>
+    <circle cx="75" cy="80" r="3.5" fill="#fff"/><circle cx="131" cy="80" r="3.5" fill="#fff"/>
+    <path d="M94 104 L106 104 L100 112 Z" fill="#F4A6B7"/>
+    <path d="M100 112 q-8 10 -16 4 M100 112 q8 10 16 4" stroke="#5C6678" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <path d="M58 112 L22 104 M58 119 L22 121 M142 112 L178 104 M142 119 L178 121" stroke="#5C6678" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="46" cy="112" r="7" fill="#FF8A80" opacity=".45"/><circle cx="154" cy="112" r="7" fill="#FF8A80" opacity=".45"/>
+    <ellipse cx="72" cy="217" rx="17" ry="7" fill="#7B8798"/><ellipse cx="128" cy="217" rx="17" ry="7" fill="#7B8798"/>`,
+  stages: makeStages('cat', ['Кошеня', 'Котик-вусань', 'Кіт-шукач', 'Кіт-мудрець', 'Кіт-легенда'], ['#F4A6B7', '#C2185B']),
+  voice: {
+    hello: ['Няв! Привіт. Граємо?', 'О, ти прийшов! А я вже мурчу від нудьги.', 'Привіт! Можна, я посиджу поруч?'],
+    praise: ['Мур-мур! Правильно!', 'Оце так! Хвіст сам піднявся.', 'Молодець! Заслужив погладити.', 'Няв-чудово!'],
+    wrong1: ['Мяв... майже! Глянь на підказку.', 'Не страшно. Кішки теж промахуються.', 'Ще разочок — і влучиш!'],
+    wrong2: ['Придивись уважно. Вуса мені кажуть: ти зможеш.', 'Подумай ще. Я підожду, я вмію.'],
+    nudge: ['Мур? Я тут, поруч.', 'Можна підказку. Вона зовсім не кусається.', 'Не поспішай. Я вмію чекати.'],
+    owlTap: ['Мур! Лоскотно.', 'Няв! Ще разочок.', 'Гладити — це завжди доречно.'],
+    owlTapMany: ['Мррр, годі, бо засну!', 'Ха-ха, вуса лоскочуть!'],
+    grow: ['Я виросло! Мур-мур-дякую.', 'Стаю більшим — це завдяки тобі!']
+  }
+});
+registerGreetings('cat', ['Няв! Я сьогодні дуже уважне.', 'Мурчу від радості, що ти прийшов.', 'Хвіст угору — значить, настрій чудовий!', 'Я тут вмощуюсь. Приєднуйся!', 'Вуса кажуть: сьогодні буде вдалий день.', 'Мяв! Це я так вітаюсь. Гарно ж?']);
+
+/* ПОМІЧНИК: Дракончик — сміливий, трохи хвальковитий, вогню не дихає (і слава небесам). */
+registerCharacter({
+  id: 'dragon', icon: '🐉', order: 7, swatch: '#8E6BEA',
+  name: { nom: 'Дракончик', gen: 'Дракончика', dat: 'Дракончику', acc: 'Дракончика', ins: 'Дракончиком' },
+  svg: `
+    <path d="M30 120 Q-6 90 4 50 Q26 70 54 96 Z" fill="#6A4FC4"/><path d="M170 120 Q206 90 196 50 Q174 70 146 96 Z" fill="#6A4FC4"/>
+    <path d="M150 192 Q216 200 196 144 Q196 178 150 174 Z" fill="#6A4FC4"/><path d="M196 144 l10 -12 l2 20 Z" fill="#FFD54F"/>
+    <path d="M58 40 L50 4 L82 32 Z" fill="#FFD54F"/><path d="M142 40 L150 4 L118 32 Z" fill="#FFD54F"/>
+    <path d="M84 24 l8 -14 l8 14 l8 -14 l8 14 Z" fill="#FFD54F"/>
+    <ellipse cx="100" cy="125" rx="72" ry="88" fill="#8E6BEA"/>
+    <path d="M32 118 Q6 160 40 197 Q54 160 48 124 Z" fill="#6A4FC4"/><path d="M168 118 Q194 160 160 197 Q146 160 152 124 Z" fill="#6A4FC4"/>
+    <ellipse cx="100" cy="158" rx="46" ry="54" fill="#FFE0B2"/>
+    <path d="M70 140 h60 M66 156 h68 M70 172 h60 M78 188 h44" stroke="#F4C58A" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="70" cy="82" r="22" fill="#FFF59D"/><circle cx="130" cy="82" r="22" fill="#FFF59D"/>
+    <ellipse cx="72" cy="84" rx="6" ry="14" fill="#2b2b3a"/><ellipse cx="128" cy="84" rx="6" ry="14" fill="#2b2b3a"/>
+    <circle cx="75" cy="78" r="3.5" fill="#fff"/><circle cx="131" cy="78" r="3.5" fill="#fff"/>
+    <ellipse cx="100" cy="108" rx="22" ry="14" fill="#A68AF0"/>
+    <circle cx="92" cy="106" r="3" fill="#4527A0"/><circle cx="108" cy="106" r="3" fill="#4527A0"/>
+    <path d="M86 118 Q100 128 114 118" stroke="#4527A0" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <circle cx="46" cy="110" r="8" fill="#FF8A80" opacity=".5"/><circle cx="154" cy="110" r="8" fill="#FF8A80" opacity=".5"/>
+    <ellipse cx="72" cy="217" rx="19" ry="8" fill="#6A4FC4"/><ellipse cx="128" cy="217" rx="19" ry="8" fill="#6A4FC4"/>`,
+  stages: makeStages('dragon', ['Дракончик', 'Молодий дракон', 'Дракон-лицар', 'Мудрий дракон', 'Дракон-легенда'], ['#FF8A65', '#D84315']),
+  voice: {
+    hello: ['Привіт! Я Дракончик. Вогню не буде, я перевірив.', 'О, відважний друже прийшов! Починаємо?', 'Здоров! Готовий до пригод?'],
+    praise: ['Драконяче «правильно»!', 'Оце вогонь! Ну, образно.', 'Блискуче! Аж луска сяє.', 'Перемога! Крила аж розправились.'],
+    wrong1: ['Не вийшло? Дракони теж промахуються.', 'Майже! Глянь на підказку.', 'Ще спроба — і скарб твій!'],
+    wrong2: ['Подумай, як справжній лицар.', 'Підказка — це карта до скарбу. Читай!'],
+    nudge: ['Я тут охороняю скарб. І тебе.', 'Підказка поруч, друже.', 'Не поспішай. Дракони не поспішають.'],
+    owlTap: ['Рррр! Це я так вітаюсь.', 'Лоскотно по лусці!', 'Привіт ще раз!'],
+    owlTapMany: ['Годі, бо чхну! Без вогню, але гучно!', 'Ха-ха, я ж не пральна дошка!'],
+    grow: ['Я підріс! Крила вже майже сягають неба.', 'Дякую! Разом ми — непереможні.']
+  }
+});
+registerGreetings('dragon', ['Привіт! Вогню немає, зате є знання.', 'Крила розправлені, зірки очікують!', 'Дракони не бояться завдань. Ну, майже.', 'Я охороняю скарб. Скарб — це ти й твоя гра.', 'Лусочки блищать — отже, день буде вдалий!', 'Відважний друже, ласкаво просимо!']);
+
 /* ==========================================================
    ПЕРСОНАЖ: Лисеня. Приклад другого помічника: той самий каркас сітки,
    інший малюнок і м’який нейтральний голос (береться із загальних реплік).
@@ -2319,6 +2443,8 @@ registerCourse({
 registerCharacter({
   id: 'fox',
   icon: '🦊',
+  order: 2,
+  swatch: '#F08A3C',
   name: { nom: 'Лисеня', gen: 'Лисеняти', dat: 'Лисеняті', acc: 'Лисеня', ins: 'Лисеням' },
   svg: `
     <path d="M150 190 Q212 196 196 126 Q188 168 148 170 Z" fill="#F08A3C"/>
@@ -2356,6 +2482,37 @@ registerCharacter({
   voice: {}
 });
 
+/* ПОМІЧНИК: Жабеня — стрибуче, квакуче й веселе. */
+registerCharacter({
+  id: 'frog', icon: '🐸', order: 6, swatch: '#6BBF59',
+  name: { nom: 'Жабеня', gen: 'Жабеняти', dat: 'Жабеняті', acc: 'Жабеня', ins: 'Жабеням' },
+  svg: `
+    <circle cx="66" cy="62" r="30" fill="#6BBF59"/><circle cx="134" cy="62" r="30" fill="#6BBF59"/>
+    <ellipse cx="100" cy="128" rx="72" ry="86" fill="#6BBF59"/>
+    <path d="M32 118 Q6 160 40 197 Q54 160 48 124 Z" fill="#4A9A3D"/><path d="M168 118 Q194 160 160 197 Q146 160 152 124 Z" fill="#4A9A3D"/>
+    <ellipse cx="100" cy="160" rx="46" ry="52" fill="#E9F7D8"/>
+    <circle cx="62" cy="152" r="6" fill="#4A9A3D"/><circle cx="140" cy="168" r="7" fill="#4A9A3D"/><circle cx="46" cy="176" r="5" fill="#4A9A3D"/>
+    <circle cx="68" cy="68" r="22" fill="#fff"/><circle cx="132" cy="68" r="22" fill="#fff"/>
+    <circle cx="70" cy="72" r="11" fill="#2b2b3a"/><circle cx="130" cy="72" r="11" fill="#2b2b3a"/>
+    <circle cx="74" cy="67" r="4" fill="#fff"/><circle cx="134" cy="67" r="4" fill="#fff"/>
+    <circle cx="94" cy="100" r="2.5" fill="#2E6B27"/><circle cx="106" cy="100" r="2.5" fill="#2E6B27"/>
+    <path d="M56 110 Q100 142 144 110" stroke="#2E6B27" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <circle cx="44" cy="108" r="8" fill="#FF8A80" opacity=".5"/><circle cx="156" cy="108" r="8" fill="#FF8A80" opacity=".5"/>
+    <ellipse cx="68" cy="217" rx="24" ry="8" fill="#4A9A3D"/><ellipse cx="132" cy="217" rx="24" ry="8" fill="#4A9A3D"/>`,
+  stages: makeStages('frog', ['Жабеня', 'Юна жаба', 'Жаба-мандрівниця', 'Мудра жаба', 'Королівна жаб'], ['#FFF176', '#F9A825']),
+  voice: {
+    hello: ['Ква! Привіт. Стрибаємо у знання?', 'О, хтось прийшов! А я саме практикую стрибок.', 'Ква-ква! Це я так вітаюсь.'],
+    praise: ['Ква-правильно!', 'Оце стрибок! Прямо в ціль.', 'Бульк! Блискуче!', 'Ква, ти геній болота!'],
+    wrong1: ['Бульк... майже. Глянь на підказку.', 'Нічого, у воді теж не одразу плаваємо.', 'Стрибни ще раз!'],
+    wrong2: ['Придивись уважно. Жаби все помічають.', 'Подумай. Ква-думка — теж думка.'],
+    nudge: ['Ква? Я тут.', 'Підказка — як листок латаття: надійна.', 'Не поспішай. Болото нікуди не втече.'],
+    owlTap: ['Ква!', 'Бульк! Лоскотно.', 'Стрибаю від радості!'],
+    owlTapMany: ['Ква-ква-ква! Годі, бо булькну!', 'Ха-ха, я не кнопка, я жаба!'],
+    grow: ['Я виросло! Ква-дякую!', 'Стрибаю вище — це завдяки тобі.']
+  }
+});
+registerGreetings('frog', ['Ква! Сьогодні гарна погода для знань.', 'Бульк! Це я так радію тобі.', 'Привіт! Я вже розім’яло лапки для стрибків.', 'Квакаю — значить, настрій чудовий.', 'Стрибай сюди! Тут цікаво й сухо.', 'Ква-ква! Тобто «здрастуйте».']);
+
 /* ==========================================================
    ПЕРСОНАЖ: Сова-філософ (перший помічник).
    Малюнок на сітці 200×250: очі ~ y82, дзьоб y100–122, шия ~ y134.
@@ -2364,6 +2521,8 @@ registerCharacter({
 registerCharacter({
   id: 'owl',
   icon: '🦉',
+  order: 1,
+  swatch: '#A86F45',
   name: { nom: 'Сова', gen: 'Сови', dat: 'Сові', acc: 'Сову', ins: 'Совою' },
   svg: `
     <path d="M38 52 L52 16 L84 46 Z" fill="#8B5E3C"/>
@@ -2450,6 +2609,67 @@ registerCharacter({
   levelTips: ['Думай не поспішаючи.', 'Підказка завжди поруч — тицьни кнопку.', 'Помилка — це спроба. Спробуй ще!']
 }
 });
+
+/* ПОМІЧНИК: Панда — спокійна, смачна й мудра. */
+registerCharacter({
+  id: 'panda', icon: '🐼', order: 5, swatch: '#55606e',
+  name: { nom: 'Панда', gen: 'Панди', dat: 'Панді', acc: 'Панду', ins: 'Пандою' },
+  svg: `
+    <circle cx="48" cy="38" r="22" fill="#2b2b3a"/><circle cx="152" cy="38" r="22" fill="#2b2b3a"/>
+    <ellipse cx="100" cy="125" rx="72" ry="88" fill="#fff" stroke="#DADFE6" stroke-width="3"/>
+    <path d="M32 118 Q6 160 40 197 Q54 160 48 124 Z" fill="#2b2b3a"/><path d="M168 118 Q194 160 160 197 Q146 160 152 124 Z" fill="#2b2b3a"/>
+    <ellipse cx="100" cy="158" rx="46" ry="54" fill="#F4F6F8"/>
+    <ellipse cx="70" cy="88" rx="17" ry="23" fill="#2b2b3a" transform="rotate(20 70 88)"/><ellipse cx="130" cy="88" rx="17" ry="23" fill="#2b2b3a" transform="rotate(-20 130 88)"/>
+    <circle cx="72" cy="86" r="8" fill="#fff"/><circle cx="128" cy="86" r="8" fill="#fff"/>
+    <circle cx="73" cy="87" r="4.5" fill="#2b2b3a"/><circle cx="127" cy="87" r="4.5" fill="#2b2b3a"/>
+    <ellipse cx="100" cy="108" rx="10" ry="7" fill="#2b2b3a"/>
+    <path d="M100 114 Q100 124 90 126 M100 114 Q100 124 110 126" stroke="#2b2b3a" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <circle cx="44" cy="112" r="8" fill="#FF8A80" opacity=".5"/><circle cx="156" cy="112" r="8" fill="#FF8A80" opacity=".5"/>
+    <ellipse cx="72" cy="217" rx="19" ry="8" fill="#2b2b3a"/><ellipse cx="128" cy="217" rx="19" ry="8" fill="#2b2b3a"/>`,
+  stages: makeStages('panda', ['Пандочка', 'Молода панда', 'Панда-майстер', 'Панда-мудрець', 'Панда-легенда'], ['#A5D6A7', '#388E3C']),
+  voice: {
+    hello: ['Привіт. Я Панда. Бамбук — потім, спершу знання.', 'О, ти прийшов! Сідай, я саме медитую.', 'Здрастуй! Сьогодні день для тихих перемог.'],
+    praise: ['Мудро. Дуже мудро!', 'Чудово! Аж бамбук зашелестів.', 'Так тримати, друже!', 'Гарна відповідь — як свіжий пагін!'],
+    wrong1: ['Нічого. Ми нікуди не поспішаємо.', 'Майже. Подивись на підказку.', 'Навіть панди вчаться, дихай глибоко.'],
+    wrong2: ['Прочитай ще раз, не поспішаючи.', 'Підказка — твій бамбук. Користуйся!'],
+    nudge: ['Я тут, жую свій бамбук.', 'Тихо думай. Це корисно.', 'Підказка поруч, якщо захочеш.'],
+    owlTap: ['Привіт! М’яко, але вірно.', 'Гарне вітання!', 'Я посміхаюсь. Помітив?'],
+    owlTapMany: ['Годі, бо розсміюсь і покочусь!', 'Ха-ха, я ж пухнаста, не кнопка!'],
+    grow: ['Я підросла! Дякую, що вчишся зі мною.', 'Ставлю бамбук за тебе!']
+  }
+});
+registerGreetings('panda', ['Привіт. Сьогодні дихаємо, думаємо, граємо.', 'Бамбук ще росте, а ми вже вчимось!', 'Тихо-тихо. Мудрість любить спокій.', 'Я вмію дуже довго сидіти. Це корисне вміння.', 'Здрастуй! У чорно-білому світі зірочки найяскравіші.', 'Гарний день для невеликих перемог.']);
+
+/* ПОМІЧНИК: Робот — точний, ввічливий і трохи кумедний. Акумулятор заряджений на 100% дружби. */
+registerCharacter({
+  id: 'robot', icon: '🤖', order: 8, swatch: '#90A4AE',
+  name: { nom: 'Робот', gen: 'Робота', dat: 'Роботу', acc: 'Робота', ins: 'Роботом' },
+  svg: `
+    <line x1="100" y1="42" x2="100" y2="16" stroke="#546E7A" stroke-width="6" stroke-linecap="round"/><circle cx="100" cy="12" r="9" fill="#EF5350"/><circle cx="97" cy="9" r="3" fill="#fff"/>
+    <rect x="20" y="70" width="18" height="34" rx="8" fill="#546E7A"/><rect x="162" y="70" width="18" height="34" rx="8" fill="#546E7A"/>
+    <rect x="28" y="38" width="144" height="174" rx="46" fill="#B0BEC5" stroke="#78909C" stroke-width="4"/>
+    <path d="M28 130 Q4 160 24 196 Q42 168 40 132 Z" fill="#78909C"/><path d="M172 130 Q196 160 176 196 Q158 168 160 132 Z" fill="#78909C"/>
+    <rect x="42" y="54" width="116" height="62" rx="22" fill="#263238"/>
+    <circle cx="70" cy="84" r="15" fill="#4FC3F7"/><circle cx="130" cy="84" r="15" fill="#4FC3F7"/>
+    <circle cx="75" cy="79" r="5" fill="#fff"/><circle cx="135" cy="79" r="5" fill="#fff"/>
+    <path d="M86 102 Q100 112 114 102" stroke="#4FC3F7" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <rect x="62" y="132" width="76" height="62" rx="16" fill="#ECEFF1" stroke="#78909C" stroke-width="3"/>
+    <circle cx="80" cy="152" r="6" fill="#66BB6A"/><circle cx="100" cy="152" r="6" fill="#FFCA28"/><circle cx="120" cy="152" r="6" fill="#EF5350"/>
+    <path d="M76 176 h48" stroke="#90A4AE" stroke-width="5" stroke-linecap="round"/>
+    <rect x="52" y="210" width="38" height="12" rx="6" fill="#546E7A"/><rect x="110" y="210" width="38" height="12" rx="6" fill="#546E7A"/>`,
+  stages: makeStages('robot', ['Робо-малюк', 'Робот-помічник', 'Робот-інженер', 'Робот-майстер', 'Суперробот'], ['#4FC3F7', '#0277BD']),
+  voice: {
+    hello: ['Біп-буп! Привіт. Заряд — сто відсотків.', 'Вітаю! Системи в нормі. Граємо?', 'Привіт! Я Робот. Люблю цифри й друзів.'],
+    praise: ['Відповідь вірна. Біп!', 'Розрахунок бездоганний!', 'Ідеально! Мої датчики в захваті.', 'Правильно! Запускаю салют... подумки.'],
+    wrong1: ['Помилка... тобто спроба! Глянь на підказку.', 'Не збіглось. Але перезавантаження допомагає!', 'Біп. Спробуй ще раз.'],
+    wrong2: ['Аналізую: потрібна підказка. Прочитай її!', 'Подумай. Мій процесор вірить у тебе.'],
+    nudge: ['Біп? Я тут. Усе добре.', 'Підказка доступна. Тицьни кнопку!', 'Не поспішай. Енергії вдосталь.'],
+    owlTap: ['Біп-буп!', 'Лоскотно по датчиках!', 'Привіт ще раз. Працюю на повну.'],
+    owlTapMany: ['Увага! Перегрів від веселощів!', 'Ха-ха-біп! Я ж не пульт!'],
+    grow: ['Оновлення завершено: я вищий!', 'Дякую, що вчишся зі мною. Моя система в захваті!']
+  }
+});
+registerGreetings('robot', ['Біп-буп! Налаштовуюсь на хорошу погоду.', 'Привіт! Мої розрахунки: сьогодні буде весело.', 'Заряд повний, батарейки — смачні. Починаємо!', 'Увага! Виявлено друга. Радість — максимум.', 'Системи в нормі. Настрій — відмінний.', 'Біп! Це я так вітаюсь. Нормально ж?']);
 
 /* ==========================================================
    ДОСЯГНЕННЯ (значки). S = playerStats():
@@ -3452,6 +3672,46 @@ const Voice = {
 })();
 
 /* ==========================================================
+   ЗАПРОШЕННЯ ДРУЗІВ: репліки помічника біля «віх» та підписи до повідомлення, яке дитина надсилає другові.
+   Групи: nudge (помічник пропонує похвалитись) · pitch (запрошення тих, хто ще не грає) ·
+          hook_joke / hook_riddle / hook_fact беруться з банку жартів, загадок і фактів (src/bonus/jokes.js).
+   Додавати нові рядки: registerGreetings('pitch', [...]) тощо.
+   ========================================================== */
+(() => {
+  registerGreetings('nudge', [
+    'Оце здобуток! Покажемо друзям?',
+    'Є чим пишатись. Розкажи друзям — хай заздрять по-доброму!',
+    'Такий успіх — і без свідків? Давай похвалимось.',
+    'Друзі мають про це знати. Натисни «Похвалитись».',
+    'Гарна новина! Надішлемо її комусь із друзів?',
+    'Хтось із друзів ще не грає. Саме час запросити!'
+  ]);
+  registerGreetings('nudgeHome', [
+    'Давно не хвалились друзям. Може, час?',
+    'Друзі не знають, який ти молодець. Виправимо?',
+    'Поділись героєм із другом — буде змагання!',
+    'Покличемо когось пограти разом?'
+  ]);
+  registerGreetings('pitch', [
+    'Тут зірочки, герої й загадки — нудьгувати ніколи.',
+    'Граємо, вчимось і збираємо зірочки. Приєднуйся!',
+    'Це не урок, це пригода з цифрами й літерами.',
+    'У грі можна переодягати героя. Теж корисна навичка!',
+    'Спробуй — гру можна пройти ще й мозком, а не лише кнопками.',
+    'Зірочки безкоштовні. Тільки думати треба.',
+    'Тут знання схожі на гру. Підозріло приємно!',
+    'Я вже тут. А ти чого ще за дверима?'
+  ]);
+  registerGreetings('hookIntro', [
+    'Для розминки',
+    'Щоб не нудьгувати',
+    'Перевір себе',
+    'Маленький подарунок',
+    'Від мене для тебе'
+  ]);
+})();
+
+/* ==========================================================
    СТАН ГРАВЦЯ: прогрес, гаманці, персонаж, значки; збереження.
    Формат збереження v4 (localStorage 'math-owl-v1', ключ не змінюємо):
    { v, nav, character, wornBy, prog, seen, wallet, earned, earnedExtra, spent,
@@ -3473,6 +3733,7 @@ const G = {
   nav: ROOT_ID,      // який вузол дерева зараз показано
   character: 'owl',  // обраний помічник
   wornBy: {},        // wornBy[id персонажа] = одягнені аксесуари
+  looks: {},         // looks[id персонажа] = номер кольорового вигляду (0–2)
   owned: [],         // куплені аксесуари (спільні для всіх персонажів)
   jokesSeen: [],
   streak: { days: 0, last: '' },
@@ -3606,7 +3867,7 @@ const LEGACY_WALLET = 'school-1';   // усі старі розділи були
 function snapshot() {
   return {
     v: STATE_VERSION, app: 'math-owl',
-    nav: G.nav, character: G.character, wornBy: G.wornBy,
+    nav: G.nav, character: G.character, wornBy: G.wornBy, looks: G.looks,
     prog: G.prog, seen: G.seen,
     wallet: G.wallet, earned: G.earned, earnedExtra: G.earnedExtra, spent: G.spent,
     owned: G.owned, jokesSeen: G.jokesSeen, streak: G.streak, badges: G.badges, unlocked: G.unlocked,
@@ -3615,7 +3876,7 @@ function snapshot() {
 }
 
 function resetProgress() {
-  ['prog', 'seen', 'wallet', 'earned', 'earnedExtra', 'spent', 'wornBy', 'badges', 'unlocked'].forEach((k) => { G[k] = {}; });
+  ['prog', 'seen', 'wallet', 'earned', 'earnedExtra', 'spent', 'wornBy', 'looks', 'badges', 'unlocked'].forEach((k) => { G[k] = {}; });
   G.owned = []; G.jokesSeen = []; G.streak = { days: 0, last: '' }; G.sinceExport = 0;
   G.nav = ROOT_ID; G.character = 'owl';
   Object.keys(seenSets).forEach((k) => delete seenSets[k]);
@@ -3693,6 +3954,9 @@ function applyState(s) {
       G.wornBy.owl = wearOf(s.worn);
     }
 
+    if (s.looks && typeof s.looks === 'object') {
+      Object.keys(s.looks).forEach((ch) => { const v = Number(s.looks[ch]); if (ID_RE.test(ch) && v >= 1 && v <= 2) G.looks[ch] = v | 0; });
+    }
     if (typeof s.character === 'string' && CHARACTER_BY_ID[s.character]) G.character = s.character;
     if (typeof s.nav === 'string' && NODES[s.nav]) G.nav = s.nav;
     else if (ver < 4 && Number.isInteger(s.grade) && NODES['school-' + s.grade]) G.nav = 'school-' + s.grade;
@@ -3828,7 +4092,7 @@ const GENERIC_VOICE = {
   praise: ['Правильно!', 'Молодець!', 'Чудово! Так тримати!', 'Класно!', 'Ти розумник!', 'Супер! Ще одне!', 'Влучно!', 'Так і є!'],
   wrong1: ['Майже! Глянь на підказку.', 'Нічого, спробуй ще раз!', 'Ти близько. Подумай ще.', 'Не поспішай. Ти зможеш!'],
   wrong2: ['Прочитай підказку уважно — вона допоможе.', 'Спробуй ще раз, не здавайся!', 'Подумай ще трохи.'],
-  wrong3: ['Я прибрав{ins} одну зайву відповідь. Далі сам!', 'Одну неправильну відповідь забрано. Вибирай!'],
+  wrong3: ['Одну зайву відповідь прибрано. Далі сам!', 'Одну неправильну відповідь забрано. Вибирай!'],
   hintAsk: ['Ось підказка!', 'Дивись уважно — тут є підказка.', 'Підказка — це нормально. Користуйся!'],
   nudge: ['Я тут. Не поспішай.', 'Подумай не поспішаючи.', 'Можна натиснути підказку.', 'Тримаю кулаки!'],
   intro: ['Почнемо? Я поруч.', 'Ну що, вперед!', 'Думай не поспішаючи.'],
@@ -3840,7 +4104,7 @@ const GENERIC_VOICE = {
   shopIn: ['Ласкаво просимо до крамнички!', 'Подивись, що тут є.'],
   shopLocked: (n, place) => `Спершу збери ще ${n} ⭐ у «${place}».`,
   shopPoor: (n, cur) => `Ще ${n} ${cur || '⭐'} — і це буде твоє.`,
-  unwear: ['Гаразд, знімаю.', 'Зняв{ins}. Можна одягнути знову.'],
+  unwear: ['Гаразд, знімаю.', 'Знімаю. Можна одягнути знову.'],
   rewear: ['Гарно виглядає!', 'Це мені личить.'],
   owlTap: ['Привіт! Я тут.', 'Хочеш підказку? Вона є внизу.', 'Ти молодець, що вчишся!', 'Сьогодні гарний день для зірочок.'],
   owlTapMany: ['Лоскотно! Давай краще вчитись.', 'Ха-ха, ще раз тицьнеш — засміюся!'],
@@ -4020,6 +4284,8 @@ function buildCharacterArt() {
   const sc = (CHAR.stage && CHAR.stage.scale) || 1;
   root.setAttribute('transform', `translate(100 222) scale(${sc}) translate(-100 -222)`);
   const body = document.createElementNS(SVG_NS, 'g');
+  const look = G.looks[CHAR.def.id] || 0;
+  if (look) body.setAttribute('filter', `url(#look${look})`);
   parseSvg(CHAR.def.svg).forEach((n) => body.appendChild(n));
   root.appendChild(body);
   if (CHAR.stage && CHAR.stage.extra) {
@@ -4073,6 +4339,13 @@ function refreshCharacter(announce) {
   applyWorn();
   applyTemplates();
   if (announce && prev && prev !== CHAR.stage.id) say(lineOf(VOICE.grow));
+}
+
+function switchLook(i) {
+  if (G.looks[G.character] === i || (i === 0 && !G.looks[G.character])) return;
+  if (i) G.looks[G.character] = i; else delete G.looks[G.character];
+  saveState();
+  refreshCharacter(false);
 }
 
 function switchCharacter(id) {
@@ -4281,6 +4554,8 @@ function renderHome() {
   const st = homeStore();
   const first = st.visits === 0;
   homeSay(first && GREETINGS.first ? freshLine('first', GREETINGS.first) : freshLine('greet', greetingPool()), true);
+  const nudge = homeShareNudge();
+  if (nudge) homeSay(nudge, true);
   st.visits++; homeSave();
   HOME.taps = 0; HOME.idleCount = 0;
   buildHomeQuick();
@@ -4573,6 +4848,7 @@ function finishSub() {
   const lv = G.level, k = G.sub;
   const rating = levelRating(G.firstTry, tasksOf(lv));
   const wasOpen = k < subsOf(lv) ? isUnlocked(lv, k + 1) : false;
+  const starsBefore = totalStars(), prevBest = progOf(lv)[k] || 0;
 
   G.earnedNow += rating;
   addReward(rating, null);
@@ -4607,6 +4883,7 @@ function finishSub() {
   if (G.streak.days >= 2) note += ` 🔥 Днів поспіль: ${G.streak.days}.`;
   $('win-note').textContent = note;
   $('win-save').hidden = G.sinceExport < 5;
+  offerWinShare({ grew, fresh, opened, course: lv, sectionDone: k === subsOf(lv) && !prevBest, starsBefore, starsNow: totalStars(), newLevel: !wasOpen && nowOpen ? k + 1 : 0 });
   refreshWinButtons();
 
   SFX.win();
@@ -4703,6 +4980,19 @@ function buildShop() {
     cb.appendChild(b);
   });
   cb.hidden = CHARACTERS.length < 2;
+  const lb = $('shop-looks');
+  lb.innerHTML = '';
+  const cur = G.looks[G.character] || 0;
+  [0, 1, 2].forEach((i) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'look-dot' + (i === cur ? ' on' : '');
+    b.style.background = CHAR.def.swatch || '#a86f45';
+    b.style.filter = i ? `hue-rotate(${i === 1 ? 130 : 235}deg)` : 'none';
+    b.setAttribute('aria-label', 'Колір ' + (i + 1));
+    b.addEventListener('click', () => { SFX.click(); switchLook(i); buildShop(); renderShop(); });
+    lb.appendChild(b);
+  });
 
   const grid = $('shop-grid');
   grid.innerHTML = '';
@@ -4865,7 +5155,7 @@ function frMyCard() {
   const wallets = NODE_LIST.filter((n) => n.wallet && n.id !== ROOT_ID)
     .map((n) => [n.id, nodeStats(n.id).stars]).filter((w) => w[1] > 0)
     .sort((a, b) => b[1] - a[1]).slice(0, 4);
-  return [1, frLoad().id, frNick(), CHAR.id, totalStars(), G.worn.slice(0, 12), frMask(), wallets, frDay()];
+  return [1, frLoad().id, frNick(), CHAR.id, totalStars(), G.worn.slice(0, 12), frMask(), wallets, frDay(), G.looks[CHAR.id] || 0];
 }
 
 const frB64 = (s) => btoa(String.fromCharCode(...new TextEncoder().encode(s))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -4884,7 +5174,7 @@ function frDecode(code) {
     const mask = /^[0-9a-z]{1,20}$/.test(String(c[6])) ? String(c[6]) : '0';
     const wallets = (Array.isArray(c[7]) ? c[7] : []).filter((w) => Array.isArray(w) && typeof w[0] === 'string' && NODES[w[0]])
       .map((w) => [w[0], Math.max(0, Math.min(99999, parseInt(w[1], 10) || 0))]).slice(0, 4);
-    return [1, id, frClean(c[2]) || 'Друг', CHARACTER_BY_ID[c[3]] ? c[3] : (CHARACTER_BY_ID.owl ? 'owl' : CHARACTERS[0].id), stars, worn, mask, wallets, parseInt(c[8], 10) || frDay()];
+    return [1, id, frClean(c[2]) || 'Друг', CHARACTER_BY_ID[c[3]] ? c[3] : (CHARACTER_BY_ID.owl ? 'owl' : CHARACTERS[0].id), stars, worn, mask, wallets, parseInt(c[8], 10) || frDay(), [1, 2].includes(c[9]) ? c[9] : 0];
   } catch (e) { return null; }
 }
 
@@ -4905,6 +5195,7 @@ function frArt(card, cls) {
   const sc = stage.scale || 1;
   root.setAttribute('transform', `translate(100 222) scale(${sc}) translate(-100 -222)`);
   const body = document.createElementNS(SVG_NS, 'g');
+  if (card[9]) body.setAttribute('filter', `url(#look${card[9]})`);
   parseSvg(def.svg).forEach((n) => body.appendChild(n));
   root.appendChild(body);
   if (stage.extra) { const ex = document.createElementNS(SVG_NS, 'g'); parseSvg(stage.extra).forEach((n) => ex.appendChild(n)); root.appendChild(ex); }
@@ -4957,18 +5248,11 @@ function renderFriends(body) {
   const share = elx('button', 'mini-btn fr-share', '📤 Поділитися героєм'); share.type = 'button';
   const copy = elx('button', 'mini-btn', '📋 Копіювати посилання'); copy.type = 'button';
   const msg = elx('div', 'fr-msg'); msg.setAttribute('role', 'status');
-  const stg = frStage(mine);
-  const text = `${CHAR.def.icon} ${frNick()}: ${mine[4]} ⭐, «${stg.stage.title}». Обжени мене у грі!`;
   const manual = (url) => {            // якщо буфер недоступний — показуємо посилання для ручного копіювання
     const inp = document.createElement('input'); inp.className = 'fr-link'; inp.readOnly = true; inp.value = url;
     msg.textContent = 'Скопіюй посилання і надішли другові:'; msg.appendChild(inp); inp.focus(); inp.select();
   };
-  share.addEventListener('click', async () => {
-    SFX.click();
-    const url = frLink(frMyCard());
-    if (navigator.share) { try { await navigator.share({ title: 'Світ знань', text, url }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
-    try { await navigator.clipboard.writeText(text + ' ' + url); msg.textContent = '✅ Посилання скопійовано — встав його в месенджер!'; } catch (e) { manual(url); }
-  });
+  share.addEventListener('click', () => { SFX.click(); shareInvite({ kind: 'manual' }, msg); });
   copy.addEventListener('click', async () => {
     SFX.click();
     const url = frLink(frMyCard());
@@ -5068,6 +5352,128 @@ function initFriends() {
   frLoad();
   frHandleHash();
   window.addEventListener('hashchange', frHandleHash);
+}
+
+/* ==========================================================
+   ПОХВАЛИТИСЬ ДРУЗЯМ. На «віхах» (новий ступінь помічника, значок, пройдений розділ, відкрите півріччя,
+   кожні 50 зірок, новий рівень, серія днів) помічник пропонує поділитись. Повідомлення для друга містить:
+   успіх + жарт/загадку/цікавинку (щоб захотілось зайти) + запрошення + посилання.
+   Не набридаємо: між пропозиціями ≥ 15 хв, не більше 3 на день; «новий рівень» — рідше.
+   Стан — у ключі друзів (store.sh = { t: час останньої, d: день, n: кількість за день }).
+   ========================================================== */
+const SHARE_GAP = 15 * 60 * 1000, SHARE_PER_DAY = 3, SHARE_PLAIN_GAP = 45 * 60 * 1000;
+let shareReason = null;
+
+function shareState() {
+  const st = frLoad();
+  if (!st.sh || typeof st.sh !== 'object') st.sh = { t: 0, d: 0, n: 0 };
+  if (st.sh.d !== frDay()) { st.sh.d = frDay(); st.sh.n = 0; }
+  return st.sh;
+}
+
+/* Чи можна зараз запропонувати поділитись: strong — рідкісна «велика» віха */
+function shareAllowed(strong) {
+  const sh = shareState();
+  if (sh.n >= SHARE_PER_DAY) return false;
+  return Date.now() - sh.t >= (strong ? SHARE_GAP : SHARE_PLAIN_GAP);
+}
+function shareMark() { const sh = shareState(); sh.t = Date.now(); sh.n++; frSave(); }
+
+/* Підпис до віхи — нейтральний щодо статі */
+function shareMilestone(r) {
+  if (!r) return 'Ось мій герой!';
+  switch (r.kind) {
+    case 'stage': return `Новий ступінь помічника: «${CHAR.stage.title}»!`;
+    case 'badge': return `Новий значок: ${r.icon} ${r.title}!`;
+    case 'section': return `Пройдено розділ «${NODES[r.id] ? NODES[r.id].title : ''}»!`;
+    case 'term': return `Відкрито «${r.title}»!`;
+    case 'stars': return `Вже ${r.n} ⭐!`;
+    case 'level': return `Відкрито рівень ${r.n}!`;
+    case 'streak': return `Днів поспіль: ${r.n}! 🔥`;
+    default: return 'Ось мій герой!';
+  }
+}
+
+/* Жарт / загадка / цікавинка для друга (без відповіді на загадку — її знайде у грі) */
+function shareHook() {
+  const pool = JOKES.filter((j) => !j.only || j.only === G.character);
+  const used = frLoad().hk || [];
+  const fresh = pool.filter((x) => !used.includes(textHash(x.q || x.t)));
+  const item = pick(fresh.length ? fresh : pool);
+  const st = frLoad();
+  st.hk = ((st.hk || []).concat(textHash(item.q || item.t))).slice(-Math.max(1, Math.floor(pool.length * 0.6)));
+  frSave();
+  const intro = freshLine('hookIntro', GREETINGS.hookIntro);
+  if (item.k === 'riddle') return `${intro}. Загадка: ${item.q} (Відгадка — у грі 😉)`;
+  if (item.k === 'joke') return `${intro}. Жарт: ${item.t}`;
+  return `${intro}. Цікаво: ${item.t}`;
+}
+
+/* Усе повідомлення: успіх + жарт + запрошення + посилання */
+function inviteText(reason) {
+  const card = frMyCard();
+  const stg = frStage(card).stage;
+  const head = `${CHAR.def.icon} ${frNick()}: ${card[4]} ⭐ · «${stg.title}». ${shareMilestone(reason)}`;
+  const pitch = freshLine('pitch', GREETINGS.pitch);
+  return `${head}\n\n${shareHook()}\n\n${pitch} Заходь у «Світ знань» і обжени мене: ${frLink(card)}`;
+}
+
+/* Надсилання: Web Share або копіювання; якщо буфер недоступний — показати посилання для ручного копіювання */
+async function shareInvite(reason, msgEl) {
+  const text = inviteText(reason);
+  const say2 = (t) => { msgEl.textContent = t; };
+  if (navigator.share) {
+    try { await navigator.share({ title: 'Світ знань', text }); return true; } catch (e) { if (e && e.name === 'AbortError') return false; }
+  }
+  try { await navigator.clipboard.writeText(text); say2('✅ Повідомлення скопійовано — встав його в месенджер!'); return true; } catch (e) { /* нижче */ }
+  const ta = document.createElement('textarea');
+  ta.className = 'fr-link'; ta.readOnly = true; ta.rows = 6; ta.value = text;
+  msgEl.textContent = 'Скопіюй повідомлення і надішли другові:';
+  msgEl.appendChild(ta); ta.focus(); ta.select();
+  return true;
+}
+
+/* Яка віха щойно сталась на фініші рівня (або null) */
+function detectMilestone(info) {
+  if (info.grew) return { kind: 'stage', strong: true };
+  if (info.fresh.length) return { kind: 'badge', icon: info.fresh[0].icon, title: info.fresh[0].title, strong: true };
+  if (info.sectionDone) return { kind: 'section', id: info.course, strong: true };
+  if (info.opened.length) return { kind: 'term', title: info.opened[0].title, strong: true };
+  if (Math.floor(info.starsNow / 50) > Math.floor(info.starsBefore / 50)) return { kind: 'stars', n: Math.floor(info.starsNow / 50) * 50, strong: true };
+  if (info.newLevel) return { kind: 'level', n: info.newLevel, strong: false };
+  return null;
+}
+
+/* У вікні перемоги: пропозиція поділитись (якщо можна) */
+function offerWinShare(info) {
+  const box = $('win-share');
+  const m = detectMilestone(info);
+  box.hidden = true;
+  shareReason = null;
+  if (!m || !shareAllowed(m.strong)) return;
+  shareReason = m;
+  shareMark();
+  $('win-share-line').textContent = cn(pick(GREETINGS.nudge));
+  $('win-share-msg').textContent = '';
+  box.hidden = false;
+}
+
+function initInvite() {
+  $('btn-win-share').addEventListener('click', () => { SFX.click(); shareInvite(shareReason, $('win-share-msg')); });
+  $('home-share').addEventListener('click', () => { SFX.click(); shareInvite(shareReason && shareReason.kind === 'streak' ? shareReason : { kind: 'manual' }, $('home-share-msg')); });
+}
+
+/* Головна: після серій 3/7/14/30 днів помічник нагадує про друзів (раз на день) */
+function homeShareNudge() {
+  const d = G.streak.days, sh = shareState();
+  const btn = $('home-share');
+  btn.classList.remove('pulse');
+  if ([3, 7, 14, 30].includes(d) && sh.sd !== frDay() && shareAllowed(true)) {
+    sh.sd = frDay(); shareMark(); btn.classList.add('pulse');
+    shareReason = { kind: 'streak', n: d };
+    return cn(pick(GREETINGS.nudge));
+  }
+  return '';
 }
 
 /* ==========================================================
@@ -5301,6 +5707,7 @@ function init() {
   initShop();
   initStatus();
   initFriends();
+  initInvite();
   initProgressUI();
   initTheme();
   initHome();

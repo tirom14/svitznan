@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Світ знань</title>
-  <link rel="stylesheet" href="style.css?v=18">
+  <link rel="stylesheet" href="style.css?v=22">
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <meta name="theme-color" content="#2f6fed">
@@ -16,6 +16,9 @@
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
     <defs>
       <g id="char-art"></g>
+      <!-- кольорові вигляди помічника: зсув відтінку лише для тіла -->
+      <filter id="look1" color-interpolation-filters="sRGB"><feColorMatrix type="hueRotate" values="130"/></filter>
+      <filter id="look2" color-interpolation-filters="sRGB"><feColorMatrix type="hueRotate" values="235"/></filter>
     </defs>
   </svg>
 
@@ -55,6 +58,8 @@
           </div>
           <button id="home-go" class="home-go" type="button">🚀 Поїхали!</button>
           <div id="home-quick" class="home-quick" role="group" aria-label="Швидкий вибір"></div>
+          <button id="home-share" class="home-share" type="button">📤 Похвалитись друзям</button>
+          <div id="home-share-msg" class="fr-msg home-share-msg" role="status"></div>
         </div>
       </section>
 
@@ -140,6 +145,7 @@
       </div>
 
       <div id="shop-chars" class="grade-bar" role="group" aria-label="Мій друг"></div>
+      <div id="shop-looks" class="look-bar" role="group" aria-label="Колір"></div>
       <div id="shop-grades" class="grade-bar" role="group" aria-label="Клас або хобі"></div>
       <div class="shop-grid" id="shop-grid">
       </div>
@@ -187,6 +193,11 @@
       <div id="win-rating" class="win-rating" aria-label="Рейтинг рівня">★★★</div>
       <p class="win-text">Ти зібрав <strong id="win-stars">0</strong> <span id="win-cur">⭐</span></p>
       <p id="win-note" class="win-note"></p>
+      <div id="win-share" class="win-share" hidden>
+        <span id="win-share-line"></span>
+        <button id="btn-win-share" class="mini-btn fr-share" type="button">📤 Похвалитись друзям</button>
+        <div id="win-share-msg" class="fr-msg" role="status"></div>
+      </div>
       <div id="win-save" class="win-save" hidden>
         <span>💾 Давно не зберігали прогрес.</span>
         <button id="btn-win-save" class="mini-btn" type="button">Зберегти</button>
@@ -217,7 +228,7 @@
   <!-- Шар для конфетті та зірочок -->
   <div id="confetti-layer" class="confetti-layer" aria-hidden="true"></div>
 
-  <script src="game.js?v=18" defer></script>
+  <script src="game.js?v=22" defer></script>
   <script>
     /* Режим «застосунок» та офлайн — лише коли гра відкрита з сайту (http/https) */
     if ("serviceWorker" in navigator && /^https?:/.test(location.protocol)) {
