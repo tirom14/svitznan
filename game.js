@@ -170,16 +170,44 @@ function registerNode(def) {
   return true;
 }
 
-/* Шкільні вузли створюються самі: grade + subject → «Школа › N клас › Предмет» */
-function ensureSchoolNodes(grade, subject, term) {
+/* ---------- Модулі класу: «Школа › N клас › Модуль › Предмет…» ----------
+   Модуль — група всередині класу (напр. «Мови», «Природнича освіта», «Модуль 1»). Предмети й розділи лежать у ньому.
+   registerModule({ id:'mova', title:'Мови', icon:'🗣️', color:'purple', order:1, grade: 5 | grades:[5,6] })
+   Далі: registerCourse({ grade:5, module:'mova', subject:'ukr', term:1, … })  — предмет у модулі
+         registerCourse({ grade:5, module:'mova', … })                       — розділ прямо в модулі (без предмета)
+   Модуль без grade/grades описується один раз і створюється в класі, коли там з'являється перший розділ із module. */
+const MODULE_DEFS = {};
+const moduleNodeId = (grade, module) => `school-${grade}-m-${module}`;
+function registerModule(def) {
+  if (!def || typeof def.id !== 'string' || !ID_PATTERN.test(def.id)) { console.error('registerModule: потрібен id (латиниця)'); return false; }
+  MODULE_DEFS[def.id] = Object.assign({ title: def.id, icon: '🧩', color: 'brand', order: 50, desc: '' }, MODULE_DEFS[def.id], def);
+  const gs = def.grades || (def.grade ? [def.grade] : []);
+  gs.forEach((g) => {
+    if (!(Number.isInteger(g) && g >= 1 && g <= 12)) { console.error(`registerModule(${def.id}): клас має бути 1–12`); return; }
+    ensureSchoolNodes(g, null, null, def.id);
+  });
+  return true;
+}
+
+/* Шкільні вузли створюються самі: grade + subject → «Школа › N клас › Предмет» (за потреби ще й модуль і півріччя) */
+function ensureSchoolNodes(grade, subject, term, module) {
   if (!NODES.school) registerNode({ id: 'school', title: 'Школа', icon: '🏫', color: 'brand', order: 1, desc: 'Шкільні предмети' });
   const gid = `school-${grade}`;
   if (!NODES[gid]) registerNode({ id: gid, parent: 'school', title: `${grade} клас`, icon: '🎒', color: 'brand', order: grade, grade, wallet: true });
-  const sid = `${gid}-${subject}`;
+  let base = gid;
+  if (module) {
+    base = moduleNodeId(grade, module);
+    if (!NODES[base]) {
+      const md = MODULE_DEFS[module] || { title: module, icon: '🧩', color: 'brand', order: 50, desc: '' };
+      registerNode({ id: base, parent: gid, title: md.title, icon: md.icon, color: md.color, order: md.order, desc: md.desc, module });
+    }
+  }
+  if (!subject) return base;
+  const sid = `${base}-${subject}`;
   if (!NODES[sid]) {
     if (!SUBJECTS[subject]) registerSubject({ id: subject, title: subject });
     const sj = SUBJECTS[subject];
-    registerNode({ id: sid, parent: gid, title: sj.title, icon: sj.icon, color: 'brand', order: SUBJECT_LIST.indexOf(subject), subject, desc: '' });
+    registerNode({ id: sid, parent: base, title: sj.title, icon: sj.icon, color: 'brand', order: SUBJECT_LIST.indexOf(subject), subject, desc: '' });
   }
   if (!term) return sid;
   /* півріччя: school-N-предмет-tK (1 півріччя, 2 півріччя…) — звичайні групи, гаманець лишається в класі */
@@ -191,6 +219,30 @@ function ensureSchoolNodes(grade, subject, term) {
 /* ---------- Півріччя: 2-ге (3-тє…) відкривається, коли в попередньому набрано TERM_UNLOCK_PCT % зірок ---------- */
 const TERM_ICONS = ['🍂', '🌸'];
 const TERM_UNLOCK_PCT = 70;           // свій відсоток для вузла: registerNode({ …, unlockPct: 60 })
+/* ---------- Градація (рівні складності) всередині будь-якої теми, найчастіше хобі ----------
+   registerTiers('chess', [{ title:'Початківець', icon:'🌱' }, { title:'Любитель', icon:'🌿' }, …], { unlockPct: 60 })  — необов'язково (назви, замок)
+   registerCourse({ id:'chess-pawns', parent:'chess', tier: 1, … })   — розділ потрапляє у «Початківець»; tier: 2 — у наступний тощо.
+   Без registerTiers беруться типові назви (🌱 Початковий, 🌿 Середній, 🌳 Просунутий, 🏆 Майстер). Замок за відсотком зірок — лише якщо
+   задано unlockPct (за замовчуванням усі ступені відкриті). Тема без tier працює як раніше. Ступінь — звичайна група: усередині можна вкладати що завгодно. */
+const TIER_DEFAULTS = [['🌱', 'Початковий'], ['🌿', 'Середній'], ['🌳', 'Просунутий'], ['🏆', 'Майстер'], ['🚀', 'Експерт'], ['👑', 'Легенда']];
+const TIER_MAX = 6;
+const TIER_DEFS = {};
+function registerTiers(parentId, tiers, opt) {
+  if (!Array.isArray(tiers) || !tiers.length || tiers.length > TIER_MAX) { console.error(`registerTiers(${parentId}): потрібен масив від 1 до ${TIER_MAX} ступенів`); return false; }
+  TIER_DEFS[parentId] = { tiers, unlockPct: opt && opt.unlockPct };
+  tiers.forEach((_, i) => ensureTierNode(parentId, i + 1));
+  return true;
+}
+function ensureTierNode(parentId, n) {
+  const id = `${parentId}-t${n}`;
+  if (NODES[id]) return id;
+  const d = TIER_DEFS[parentId], t = (d && d.tiers[n - 1]) || {};
+  const df = TIER_DEFAULTS[n - 1] || ['📘', `Рівень ${n}`];
+  const pct = n > 1 ? (t.unlockPct !== undefined ? t.unlockPct : (d && d.unlockPct)) : undefined;
+  registerNode(Object.assign({ id, parent: parentId, title: t.title || df[1], icon: t.icon || df[0], color: t.color || 'brand', order: 100 + n, desc: t.desc || '', term: n, tier: true }, pct ? { unlockPct: pct } : {}));
+  return id;
+}
+
 const termPrevId = (n) => (n && n.term > 1 ? n.id.replace(/-t\d+$/, `-t${n.term - 1}`) : null);
 
 /* Стан замка вузла-півріччя: { locked, pct, need, left, prev } (locked=false — відкрито або замка нема) */
@@ -200,7 +252,8 @@ function termLock(id) {
   if (!prev || !NODES[prev] || G.unlocked[id]) return { locked: false };
   const max = scopeMax(prev);
   if (!max) return { locked: false };                       // у попередньому півріччі ще немає розділів
-  const need = n.unlockPct || TERM_UNLOCK_PCT;
+  const need = n.unlockPct || (n.tier ? 0 : TERM_UNLOCK_PCT);   // ступені градації без unlockPct не замикаються
+  if (!need) return { locked: false };
   const stars = scopeStars(prev);
   const pct = Math.floor(100 * stars / max);
   if (pct >= need) return { locked: false, reached: true };
@@ -233,16 +286,25 @@ function registerCourse(def) {
   if (!def.title) return bad('потрібен title');
   let parent = def.parent;
   if (!parent) {
-    if (!(Number.isInteger(def.grade) && def.grade >= 1 && def.grade <= 12 && def.subject)) return bad('потрібен parent або grade (1–12) + subject');
+    if (!(Number.isInteger(def.grade) && def.grade >= 1 && def.grade <= 12 && (def.subject || def.module))) return bad('потрібен parent або grade (1–12) + subject (і/або module)');
     if (def.term !== undefined && !(Number.isInteger(def.term) && def.term >= 1 && def.term <= 4)) return bad('term має бути 1 або 2 (можна до 4)');
-    parent = ensureSchoolNodes(def.grade, def.subject, def.term);
-  } else if (def.term !== undefined) console.warn(`registerCourse(${def.id}): term працює лише разом із grade + subject — ігнорую`);
+    if (def.term !== undefined && !def.subject) return bad('term потрібен разом із subject');
+    parent = ensureSchoolNodes(def.grade, def.subject, def.term, def.module);
+  } else {
+    if (def.term !== undefined || def.module !== undefined) console.warn(`registerCourse(${def.id}): term і module працюють лише разом із grade + subject — ігнорую`);
+    if (def.tier !== undefined) {
+      if (!(Number.isInteger(def.tier) && def.tier >= 1 && def.tier <= TIER_MAX)) return bad(`tier має бути цілим від 1 до ${TIER_MAX}`);
+      parent = ensureTierNode(parent, def.tier);
+    }
+  }
   if (parent === 'hobby' && def.wallet === undefined) def = Object.assign({}, def, { wallet: true });
   const c = Object.assign({ icon: '⭐', color: 'brand', desc: '', intro: [], tips: [], items: [], hidden: false, order: 0 }, def, { kind: 'course', parent });
   /* розмір розділу: за замовчуванням 20×10, але кожен розділ може мати свої числа */
   ['subs', 'tasksPerSub', 'seenCap'].forEach((k) => {
     if (c[k] !== undefined && !(Number.isInteger(c[k]) && c[k] >= 1)) { console.warn(`registerCourse(${c.id}): ${k} має бути цілим ≥ 1 — беру типове`); delete c[k]; }
   });
+  delete c.tier;
+  delete c.module;                        // модуль — вузол-група над розділом (або над предметом)
   delete c.term;                          // півріччя — це вузол-група над розділом, сам розділ його не має
   if (c.needStep !== undefined && !(typeof c.needStep === 'number' && c.needStep >= 0)) { console.warn(`registerCourse(${c.id}): needStep має бути числом ≥ 0 — беру типове`); delete c.needStep; }
   if (c.needStep > MAX_NEED_STEP) { console.warn(`registerCourse(${c.id}): needStep ${c.needStep} недосяжний (за рівень максимум 3⭐) — зменшую до ${MAX_NEED_STEP}`); c.needStep = MAX_NEED_STEP; }
@@ -324,6 +386,18 @@ const SLOT_SPOT = { head: [100, 30], face: [100, 92], eyes: [100, 88], neck: [10
 function fallbackArt(it) {
   const [x, y] = SLOT_SPOT[it.slot] || [100, 120];
   return `<text x="${x}" y="${y}" font-size="54" text-anchor="middle" dominant-baseline="middle">${it.icon}</text>`;
+}
+/* Підгонка одягу під помічника: [зсув X, зсув Y, масштаб] від «якоря» слота */
+const SLOT_ANCHOR = { head: [100, 40], face: [100, 84], ears: [100, 90], neck: [100, 138], back: [100, 130] };
+function fitTransform(slot, f) {
+  const a = SLOT_ANCHOR[slot] || [100, 120];
+  return `translate(${f[0]} ${f[1]}) translate(${a[0]} ${a[1]}) scale(${f[2]}) translate(${-a[0]} ${-a[1]})`;
+}
+/* Повна підгонка аксесуара на помічнику: спершу за слотом (slotTransforms), потім точково за предметом (itemFit) */
+function accTransform(def, it) {
+  const s = (def.slotTransforms || {})[it.slot] || '';
+  const f = (def.itemFit || {})[it.id];
+  return (s + ' ' + (f ? fitTransform(it.slot, f) : '')).trim();
 }
 const artOf = (it) => it.svg || ITEM_ART[it.id] || (ART_FAILED[it.id] ? fallbackArt(it) : '');
 function ensureItemArt(ids) {
@@ -621,7 +695,7 @@ function validateCatalog() {
     if (n.kind === 'group' && n.id !== ROOT_ID && !n.children.length && !n.hidden && !n.placeholder) p.push(`${n.id}: порожня група`);
     if (n.color && !COURSE_COLORS.includes(n.color)) p.push(`${n.id}: невідомий колір ${n.color}`);
     if (n.kind === 'course' && n.needStep > 2) p.push(`${n.id}: needStep ${n.needStep} — майже кожен рівень треба проходити на 3⭐ (рекомендовано ≤ 2)`);
-    if (n.term > 1 && !NODES[termPrevId(n)]) p.push(`${n.id}: немає попереднього півріччя ${termPrevId(n)} — розділ буде відкритий одразу`);
+    if (n.term > 1 && !NODES[termPrevId(n)]) p.push(`${n.id}: немає попереднього ${n.tier ? 'ступеня' : 'півріччя'} ${termPrevId(n)} — розділ буде відкритий одразу`);
   });
   ITEMS.forEach((it) => {
     if (it.scope !== 'all' && !NODES[it.scope]) p.push(`аксесуар ${it.id}: невідомий scope ${it.scope}`);
@@ -2338,14 +2412,10 @@ function makeStages(prefix, titles, gem) {
 
 /* Підгонка одягу під помічника. Малюнки аксесуарів зроблені під Сову; для кожного помічника задаємо
    [зсув X, зсув Y, масштаб] по слотах: head (капелюхи), face (окуляри, вуса), ears (навушники), neck (краватки), back (крила, плащі).
-   Масштаб рахується від «якоря» слота. Приклад: slotFit({ head: [0, 8, 0.9], face: [0, -10, 0.85] }) */
-const SLOT_ANCHOR = { head: [100, 40], face: [100, 84], ears: [100, 90], neck: [100, 138], back: [100, 130] };
+   Масштаб рахується від «якоря» слота (SLOT_ANCHOR у registry.js). Точково під один предмет: itemFit: { astro: [0, 2, 0.9] }. Приклад: slotFit({ head: [0, 8, 0.9], face: [0, -10, 0.85] }) */
 function slotFit(fit) {
   const out = {};
-  Object.keys(fit).forEach((slot) => {
-    const [dx, dy, s] = fit[slot], a = SLOT_ANCHOR[slot];
-    out[slot] = `translate(${dx} ${dy}) translate(${a[0]} ${a[1]}) scale(${s}) translate(${-a[0]} ${-a[1]})`;
-  });
+  Object.keys(fit).forEach((slot) => { out[slot] = fitTransform(slot, fit[slot]); });
   return out;
 }
 
@@ -2353,6 +2423,7 @@ function slotFit(fit) {
 registerCharacter({
   id: 'bear', icon: '🐻', order: 4, swatch: '#D9A15B',
   name: { nom: 'Ведмежатко', gen: 'Ведмежатка', dat: 'Ведмежатку', acc: 'Ведмежатко', ins: 'Ведмежатком' },
+  itemFit: { astro: [0, 0, 0.9] },
   slotTransforms: slotFit({ head: [0, 8, 0.92], face: [0, 0, 0.9], ears: [0, 0, 0.97] }),
   svg: `
     <circle cx="48" cy="38" r="22" fill="#B97F3E"/><circle cx="152" cy="38" r="22" fill="#B97F3E"/>
@@ -2385,6 +2456,7 @@ registerGreetings('bear', ['Привіт! Тут пахне медом. Це т�
 registerCharacter({
   id: 'cat', icon: '🐱', order: 3, swatch: '#9AA7B8',
   name: { nom: 'Кошеня', gen: 'Кошеняти', dat: 'Кошеняті', acc: 'Кошеня', ins: 'Кошеням' },
+  itemFit: { astro: [0, 0, 0.92] },
   slotTransforms: slotFit({ head: [0, -4, 0.9], face: [0, 2, 0.92] }),
   svg: `
     <path d="M150 190 Q214 200 198 130 Q190 172 150 172 Z" fill="#7B8798"/>
@@ -2503,6 +2575,7 @@ registerCharacter({
 registerCharacter({
   id: 'frog', icon: '🐸', order: 6, swatch: '#6BBF59',
   name: { nom: 'Жабеня', gen: 'Жабеняти', dat: 'Жабеняті', acc: 'Жабеня', ins: 'Жабеням' },
+  itemFit: { astro: [0, -2, 0.92] },
   slotTransforms: slotFit({ head: [0, 6, 0.9], face: [0, -14, 0.9], ears: [0, -8, 0.97], neck: [0, 2, 1] }),
   svg: `
     <circle cx="66" cy="62" r="30" fill="#6BBF59"/><circle cx="134" cy="62" r="30" fill="#6BBF59"/>
@@ -2632,6 +2705,7 @@ registerCharacter({
 registerCharacter({
   id: 'panda', icon: '🐼', order: 5, swatch: '#55606e',
   name: { nom: 'Панда', gen: 'Панди', dat: 'Панді', acc: 'Панду', ins: 'Пандою' },
+  itemFit: { astro: [0, 0, 0.9] },
   slotTransforms: slotFit({ head: [0, 10, 0.92], face: [0, 4, 0.95], ears: [0, 0, 0.97] }),
   svg: `
     <circle cx="48" cy="38" r="22" fill="#2b2b3a"/><circle cx="152" cy="38" r="22" fill="#2b2b3a"/>
@@ -4047,6 +4121,15 @@ function initProgressUI() {
   const open = () => { SFX.click(); $('progress-msg').textContent = ''; $('progress-msg').classList.remove('bad'); openModal('modal-progress'); };
   $('btn-progress').addEventListener('click', open);
   $('btn-win-save').addEventListener('click', open);
+  /* Примусове оновлення: прибирає кеш гри (прогрес НЕ чіпає) і перезавантажує сторінку */
+  $('btn-refresh').addEventListener('click', async () => {
+    SFX.click();
+    try {
+      if (navigator.serviceWorker) (await navigator.serviceWorker.getRegistrations()).forEach((r) => r.unregister());
+      if (window.caches) (await caches.keys()).forEach((k) => caches.delete(k));
+    } catch (e) { /* без кешу теж працює */ }
+    setTimeout(() => location.reload(), 300);
+  });
   $('btn-export').addEventListener('click', () => { SFX.click(); exportProgress(); });
   $('btn-import').addEventListener('click', () => { SFX.click(); $('file-import').click(); });
   $('file-import').addEventListener('change', (e) => { importProgress(e.target.files[0]); e.target.value = ''; });
@@ -4322,7 +4405,7 @@ function addAccessory(it) {
   if (!root || !CHAR.def || root.querySelector('.acc-' + it.id) || !artOf(it)) return;
   const g = document.createElementNS(SVG_NS, 'g');
   g.setAttribute('class', 'acc acc-' + it.id);
-  const tr = (CHAR.def.slotTransforms || {})[it.slot];
+  const tr = accTransform(CHAR.def, it);
   if (tr) g.setAttribute('transform', tr);
   parseSvg(artOf(it)).forEach((n) => g.appendChild(n));
   root.appendChild(g);
@@ -5225,7 +5308,7 @@ function frArt(card, cls) {
     if (!it || !artOf(it) || root.querySelector('.acc-' + k)) return;
     const g = document.createElementNS(SVG_NS, 'g');
     g.setAttribute('class', 'acc on acc-' + k);
-    const tr = (def.slotTransforms || {})[it.slot];
+    const tr = accTransform(def, it);
     if (tr) g.setAttribute('transform', tr);
     parseSvg(artOf(it)).forEach((n) => g.appendChild(n));
     root.appendChild(g);

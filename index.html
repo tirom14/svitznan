@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Світ знань</title>
-  <link rel="stylesheet" href="style.css?v=24">
+  <link rel="stylesheet" href="style.css?v=27">
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <meta name="theme-color" content="#2f6fed">
@@ -182,6 +182,8 @@
       </div>
       <input id="file-import" type="file" accept=".json,application/json" hidden>
       <p id="progress-msg" class="progress-msg" role="status"></p>
+      <p class="progress-ver">Версія гри: <b id="app-ver">v27</b>
+        <button id="btn-refresh" class="mini-btn" type="button">🔄 Оновити гру</button></p>
     </div>
   </div>
 
@@ -228,7 +230,7 @@
   <!-- Шар для конфетті та зірочок -->
   <div id="confetti-layer" class="confetti-layer" aria-hidden="true"></div>
 
-  <script src="game.js?v=24" defer></script>
+  <script src="game.js?v=27" defer></script>
   <script>
     /* Режим «застосунок» та офлайн — лише коли гра відкрита з сайту (http/https) */
     if ("serviceWorker" in navigator && /^https?:/.test(location.protocol)) {
