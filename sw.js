@@ -1,5 +1,5 @@
 /* Офлайн-кеш: гра працює без інтернету після першого відкриття з сайту */
-const CACHE = 'math-owl-cache-v22';
+const CACHE = 'math-owl-cache-v23';
 const FILES = ['./', './index.html', './style.css', './game.js', './manifest.json', './icon.svg'];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));

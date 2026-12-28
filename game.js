@@ -2336,10 +2336,24 @@ function makeStages(prefix, titles, gem) {
   return titles.map((title, i) => Object.assign({ at: at[i], id: prefix + i, title, scale: sc[i] }, extra[i] ? { extra: extra[i] } : {}));
 }
 
+/* Підгонка одягу під помічника. Малюнки аксесуарів зроблені під Сову; для кожного помічника задаємо
+   [зсув X, зсув Y, масштаб] по слотах: head (капелюхи), face (окуляри, вуса), ears (навушники), neck (краватки), back (крила, плащі).
+   Масштаб рахується від «якоря» слота. Приклад: slotFit({ head: [0, 8, 0.9], face: [0, -10, 0.85] }) */
+const SLOT_ANCHOR = { head: [100, 40], face: [100, 84], ears: [100, 90], neck: [100, 138], back: [100, 130] };
+function slotFit(fit) {
+  const out = {};
+  Object.keys(fit).forEach((slot) => {
+    const [dx, dy, s] = fit[slot], a = SLOT_ANCHOR[slot];
+    out[slot] = `translate(${dx} ${dy}) translate(${a[0]} ${a[1]}) scale(${s}) translate(${-a[0]} ${-a[1]})`;
+  });
+  return out;
+}
+
 /* ПОМІЧНИК: Ведмежатко — добре, повільне й медове. */
 registerCharacter({
   id: 'bear', icon: '🐻', order: 4, swatch: '#D9A15B',
   name: { nom: 'Ведмежатко', gen: 'Ведмежатка', dat: 'Ведмежатку', acc: 'Ведмежатко', ins: 'Ведмежатком' },
+  slotTransforms: slotFit({ head: [0, 8, 0.92], face: [0, 0, 0.9], ears: [0, 0, 0.97] }),
   svg: `
     <circle cx="48" cy="38" r="22" fill="#B97F3E"/><circle cx="152" cy="38" r="22" fill="#B97F3E"/>
     <circle cx="48" cy="38" r="11" fill="#F6E3C0"/><circle cx="152" cy="38" r="11" fill="#F6E3C0"/>
@@ -2371,6 +2385,7 @@ registerGreetings('bear', ['Привіт! Тут пахне медом. Це т�
 registerCharacter({
   id: 'cat', icon: '🐱', order: 3, swatch: '#9AA7B8',
   name: { nom: 'Кошеня', gen: 'Кошеняти', dat: 'Кошеняті', acc: 'Кошеня', ins: 'Кошеням' },
+  slotTransforms: slotFit({ head: [0, -4, 0.9], face: [0, 2, 0.92] }),
   svg: `
     <path d="M150 190 Q214 200 198 130 Q190 172 150 172 Z" fill="#7B8798"/>
     <path d="M34 62 L42 8 L86 42 Z" fill="#9AA7B8"/><path d="M166 62 L158 8 L114 42 Z" fill="#9AA7B8"/>
@@ -2405,6 +2420,7 @@ registerGreetings('cat', ['Няв! Я сьогодні дуже уважне.', 
 registerCharacter({
   id: 'dragon', icon: '🐉', order: 7, swatch: '#8E6BEA',
   name: { nom: 'Дракончик', gen: 'Дракончика', dat: 'Дракончику', acc: 'Дракончика', ins: 'Дракончиком' },
+  slotTransforms: slotFit({ head: [0, 0, 0.95], face: [0, 0, 0.92] }),
   svg: `
     <path d="M30 120 Q-6 90 4 50 Q26 70 54 96 Z" fill="#6A4FC4"/><path d="M170 120 Q206 90 196 50 Q174 70 146 96 Z" fill="#6A4FC4"/>
     <path d="M150 192 Q216 200 196 144 Q196 178 150 174 Z" fill="#6A4FC4"/><path d="M196 144 l10 -12 l2 20 Z" fill="#FFD54F"/>
@@ -2446,6 +2462,7 @@ registerCharacter({
   order: 2,
   swatch: '#F08A3C',
   name: { nom: 'Лисеня', gen: 'Лисеняти', dat: 'Лисеняті', acc: 'Лисеня', ins: 'Лисеням' },
+  slotTransforms: slotFit({ head: [0, -2, 0.95], face: [0, 2, 0.88], ears: [0, 0, 0.97] }),
   svg: `
     <path d="M150 190 Q212 196 196 126 Q188 168 148 170 Z" fill="#F08A3C"/>
     <path d="M36 58 L46 8 L88 44 Z" fill="#E8742A"/>
@@ -2486,6 +2503,7 @@ registerCharacter({
 registerCharacter({
   id: 'frog', icon: '🐸', order: 6, swatch: '#6BBF59',
   name: { nom: 'Жабеня', gen: 'Жабеняти', dat: 'Жабеняті', acc: 'Жабеня', ins: 'Жабеням' },
+  slotTransforms: slotFit({ head: [0, 6, 0.9], face: [0, -14, 0.9], ears: [0, -8, 0.97], neck: [0, 2, 1] }),
   svg: `
     <circle cx="66" cy="62" r="30" fill="#6BBF59"/><circle cx="134" cy="62" r="30" fill="#6BBF59"/>
     <ellipse cx="100" cy="128" rx="72" ry="86" fill="#6BBF59"/>
@@ -2614,6 +2632,7 @@ registerCharacter({
 registerCharacter({
   id: 'panda', icon: '🐼', order: 5, swatch: '#55606e',
   name: { nom: 'Панда', gen: 'Панди', dat: 'Панді', acc: 'Панду', ins: 'Пандою' },
+  slotTransforms: slotFit({ head: [0, 10, 0.92], face: [0, 4, 0.95], ears: [0, 0, 0.97] }),
   svg: `
     <circle cx="48" cy="38" r="22" fill="#2b2b3a"/><circle cx="152" cy="38" r="22" fill="#2b2b3a"/>
     <ellipse cx="100" cy="125" rx="72" ry="88" fill="#fff" stroke="#DADFE6" stroke-width="3"/>
@@ -2644,6 +2663,7 @@ registerGreetings('panda', ['Привіт. Сьогодні дихаємо, ду
 registerCharacter({
   id: 'robot', icon: '🤖', order: 8, swatch: '#90A4AE',
   name: { nom: 'Робот', gen: 'Робота', dat: 'Роботу', acc: 'Робота', ins: 'Роботом' },
+  slotTransforms: slotFit({ head: [0, 6, 0.95], face: [0, 2, 0.9], ears: [0, 2, 0.97], back: [0, 0, 0.95] }),
   svg: `
     <line x1="100" y1="42" x2="100" y2="16" stroke="#546E7A" stroke-width="6" stroke-linecap="round"/><circle cx="100" cy="12" r="9" fill="#EF5350"/><circle cx="97" cy="9" r="3" fill="#fff"/>
     <rect x="20" y="70" width="18" height="34" rx="8" fill="#546E7A"/><rect x="162" y="70" width="18" height="34" rx="8" fill="#546E7A"/>
