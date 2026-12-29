@@ -3256,6 +3256,74 @@ registerAchievement({ id: 'streak-7',    icon: '🏆', title: 'Тиждень з
 registerAchievement({ id: 'shopper',     icon: '🛍️', title: 'Перша покупка',    desc: 'Купи свій перший аксесуар',     check: (S) => S.owned >= 1 });
 registerAchievement({ id: 'explorer',    icon: '🧭', title: 'Дослідник',        desc: 'Спробуй 3 різні розділи',        check: (S) => S.started >= 3 });
 
+provideArt('astro', `<circle cx="100" cy="80" r="80" fill="#B3E5FC" fill-opacity=".18" stroke="#90A4AE" stroke-width="7"/><path d="M42 52 Q56 24 86 14" stroke="#fff" stroke-width="8" fill="none" stroke-linecap="round"/><line x1="100" y1="0" x2="100" y2="-14" stroke="#90A4AE" stroke-width="5"/><circle cx="100" cy="-18" r="7" fill="#E53935"/>`);
+
+provideArt('bell', `<path d="M46 138 Q100 164 154 138" stroke="#8D6E63" stroke-width="7" fill="none"/><path d="M84 180 Q84 150 100 150 Q116 150 116 180 L122 188 L78 188 Z" fill="#FFCA28" stroke="#FF8F00" stroke-width="3"/><circle cx="100" cy="193" r="6" fill="#8D6E63"/>`);
+
+provideArt('bigcrown', `<g transform="translate(0,-12)"><path d="M60 50 Q60 10 100 6 Q140 10 140 50 Z" fill="#C62828"/><path d="M56 52 L54 22 L74 38 L86 6 L100 34 L114 6 L126 38 L146 22 L144 52 Z" fill="#FFC107" stroke="#FF8F00" stroke-width="4" stroke-linejoin="round"/><rect x="54" y="46" width="92" height="12" rx="6" fill="#fff" stroke="#E0E0E0" stroke-width="2"/><circle cx="76" cy="52" r="2.5" fill="#333"/><circle cx="100" cy="52" r="2.5" fill="#333"/><circle cx="124" cy="52" r="2.5" fill="#333"/><circle cx="54" cy="20" r="5" fill="#fff"/><circle cx="86" cy="4" r="5" fill="#fff"/><circle cx="114" cy="4" r="5" fill="#fff"/><circle cx="146" cy="20" r="5" fill="#fff"/><circle cx="100" cy="30" r="6" fill="#E53935"/></g>`);
+
+provideArt('bowtie', `<polygon points="100,142 70,126 70,158" fill="#AB47BC"/><polygon points="100,142 130,126 130,158" fill="#AB47BC"/><circle cx="100" cy="142" r="8" fill="#7B1FA2"/>`);
+
+provideArt('butterfly', `<ellipse cx="18" cy="112" rx="15" ry="28" fill="#FF7043" stroke="#E64A19" stroke-width="3" transform="rotate(-18 18 112)"/><ellipse cx="22" cy="164" rx="12" ry="20" fill="#FFCA28" stroke="#F9A825" stroke-width="3" transform="rotate(14 22 164)"/><circle cx="18" cy="106" r="5" fill="#fff"/><circle cx="22" cy="164" r="4" fill="#fff"/><ellipse cx="182" cy="112" rx="15" ry="28" fill="#FF7043" stroke="#E64A19" stroke-width="3" transform="rotate(18 182 112)"/><ellipse cx="178" cy="164" rx="12" ry="20" fill="#FFCA28" stroke="#F9A825" stroke-width="3" transform="rotate(-14 178 164)"/><circle cx="182" cy="106" r="5" fill="#fff"/><circle cx="178" cy="164" r="4" fill="#fff"/>`);
+
+provideArt('cape', `<path d="M48 120 Q4 150 8 214 L40 200 L52 168 Z" fill="#E53935" stroke="#B71C1C" stroke-width="3"/><path d="M152 120 Q196 150 192 214 L160 200 L148 168 Z" fill="#E53935" stroke="#B71C1C" stroke-width="3"/>`);
+
+provideArt('coins', `<circle cx="44" cy="138" r="10" fill="#FFC107" stroke="#FF8F00" stroke-width="3"/><circle cx="44" cy="138" r="4" fill="none" stroke="#FF8F00" stroke-width="2"/><circle cx="63" cy="149" r="10" fill="#FFC107" stroke="#FF8F00" stroke-width="3"/><circle cx="63" cy="149" r="4" fill="none" stroke="#FF8F00" stroke-width="2"/><circle cx="81" cy="155" r="10" fill="#FFC107" stroke="#FF8F00" stroke-width="3"/><circle cx="81" cy="155" r="4" fill="none" stroke="#FF8F00" stroke-width="2"/><circle cx="100" cy="157" r="10" fill="#FFC107" stroke="#FF8F00" stroke-width="3"/><circle cx="100" cy="157" r="4" fill="none" stroke="#FF8F00" stroke-width="2"/><circle cx="119" cy="155" r="10" fill="#FFC107" stroke="#FF8F00" stroke-width="3"/><circle cx="119" cy="155" r="4" fill="none" stroke="#FF8F00" stroke-width="2"/><circle cx="137" cy="149" r="10" fill="#FFC107" stroke="#FF8F00" stroke-width="3"/><circle cx="137" cy="149" r="4" fill="none" stroke="#FF8F00" stroke-width="2"/><circle cx="156" cy="138" r="10" fill="#FFC107" stroke="#FF8F00" stroke-width="3"/><circle cx="156" cy="138" r="4" fill="none" stroke="#FF8F00" stroke-width="2"/>`);
+
+provideArt('crown', `<polygon points="66,48 70,10 88,30 100,4 112,30 130,10 134,48" fill="#FFD54F" stroke="#F9A825" stroke-width="4" stroke-linejoin="round"/><circle cx="100" cy="34" r="5" fill="#E53935"/><circle cx="80" cy="38" r="4" fill="#42A5F5"/><circle cx="120" cy="38" r="4" fill="#66BB6A"/>`);
+
+provideArt('dragonwings', `<path d="M46 118 L2 44 L6 96 L0 104 L14 122 L4 140 L30 138 L26 160 L50 148 Z" fill="#26A69A" stroke="#00695C" stroke-width="4" stroke-linejoin="round"/><path d="M154 118 L198 44 L194 96 L200 104 L186 122 L196 140 L170 138 L174 160 L150 148 Z" fill="#26A69A" stroke="#00695C" stroke-width="4" stroke-linejoin="round"/>`);
+
+provideArt('earmuffs', `<path d="M32 82 Q32 24 100 24 Q168 24 168 82" fill="none" stroke="#EC407A" stroke-width="7"/><circle cx="32" cy="88" r="21" fill="#F8BBD0" stroke="#EC407A" stroke-width="4" stroke-dasharray="3 4"/><circle cx="168" cy="88" r="21" fill="#F8BBD0" stroke="#EC407A" stroke-width="4" stroke-dasharray="3 4"/>`);
+
+provideArt('fairy', `<path d="M44 104 Q0 70 4 10 Q38 30 52 92 Z" fill="#B39DDB" fill-opacity=".8" stroke="#7E57C2" stroke-width="3"/><path d="M42 124 Q4 130 6 172 Q36 162 48 136 Z" fill="#81D4FA" fill-opacity=".8" stroke="#29B6F6" stroke-width="3"/><path d="M156 104 Q200 70 196 10 Q162 30 148 92 Z" fill="#B39DDB" fill-opacity=".8" stroke="#7E57C2" stroke-width="3"/><path d="M158 124 Q196 130 194 172 Q164 162 152 136 Z" fill="#81D4FA" fill-opacity=".8" stroke="#29B6F6" stroke-width="3"/><polygon points="20,37 22,43 29,43 24,47 25,53 20,50 15,53 16,47 11,43 18,43" fill="#FFF59D"/><polygon points="180,37 182,43 189,43 184,47 185,53 180,50 175,53 176,47 171,43 178,43" fill="#FFF59D"/><polygon points="18,143 20,148 25,148 21,151 22,156 18,153 14,156 15,151 11,148 16,148" fill="#fff"/><polygon points="182,143 184,148 189,148 185,151 186,156 182,153 178,156 179,151 175,148 180,148" fill="#fff"/>`);
+
+provideArt('garland', `<path d="M44 138 Q100 176 156 138" stroke="#43A047" stroke-width="6" fill="none"/><circle cx="50" cy="141" r="11" fill="#F06292"/><circle cx="74" cy="153" r="11" fill="#FFD54F"/><circle cx="100" cy="158" r="12" fill="#BA68C8"/><circle cx="126" cy="153" r="11" fill="#4FC3F7"/><circle cx="150" cy="141" r="11" fill="#FF8A65"/><circle cx="100" cy="158" r="4" fill="#fff"/><circle cx="74" cy="153" r="4" fill="#fff"/><circle cx="126" cy="153" r="4" fill="#fff"/>`);
+
+provideArt('gemneck', `<path d="M62 132 L100 168 L138 132" stroke="#B0BEC5" stroke-width="5" fill="none"/><polygon points="84,170 92,160 108,160 116,170 100,198" fill="#4DD0E1" stroke="#00838F" stroke-width="3" stroke-linejoin="round"/><path d="M84 170 L116 170 M92 160 L100 198 L108 160" stroke="#fff" stroke-width="2" fill="none" opacity=".8"/>`);
+
+provideArt('glasses', `<circle cx="70" cy="82" r="30" fill="none" stroke="#222" stroke-width="5"/><circle cx="130" cy="82" r="30" fill="none" stroke="#222" stroke-width="5"/><path d="M40 78 L28 70 M160 78 L172 70" stroke="#222" stroke-width="5" stroke-linecap="round"/>`);
+
+provideArt('hat', `<polygon points="68,46 100,-14 132,46" fill="#EC407A"/><path d="M80 24 L120 24 M74 36 L126 36" stroke="#FFEB3B" stroke-width="5"/><circle cx="100" cy="-14" r="9" fill="#FFEB3B"/>`);
+
+provideArt('headphones', `<path d="M32 84 Q32 22 100 22 Q168 22 168 84" fill="none" stroke="#3949AB" stroke-width="9" stroke-linecap="round"/><rect x="22" y="70" width="20" height="38" rx="9" fill="#5C6BC0"/><rect x="158" y="70" width="20" height="38" rx="9" fill="#5C6BC0"/>`);
+
+provideArt('heartgl', `<path d="M70 108 Q30 84 42 64 Q56 48 70 66 Q84 48 98 64 Q110 84 70 108 Z" fill="#F48FB1" fill-opacity=".45" stroke="#E91E63" stroke-width="5"/><path d="M130 108 Q90 84 102 64 Q116 48 130 66 Q144 48 158 64 Q170 84 130 108 Z" fill="#F48FB1" fill-opacity=".45" stroke="#E91E63" stroke-width="5"/>`);
+
+provideArt('helmet', `<g transform="translate(0,-4)"><path d="M62 56 Q62 6 100 6 Q138 6 138 56 Z" fill="#B0BEC5" stroke="#78909C" stroke-width="4"/><rect x="58" y="50" width="84" height="10" rx="5" fill="#90A4AE" stroke="#78909C" stroke-width="3"/><path d="M100 8 L100 50" stroke="#78909C" stroke-width="4"/><path d="M100 6 Q90 -20 120 -18 Q106 -6 110 8 Z" fill="#E53935"/></g>`);
+
+provideArt('jester', `<path d="M70 52 Q38 22 36 -8 Q66 8 92 42 Z" fill="#E53935"/><path d="M130 52 Q162 22 164 -8 Q134 8 108 42 Z" fill="#FFC107"/><path d="M80 52 Q100 -6 120 52 Z" fill="#7E57C2"/><rect x="66" y="44" width="68" height="10" rx="5" fill="#3949AB"/><circle cx="36" cy="-8" r="8" fill="#FFD54F" stroke="#F9A825" stroke-width="2"/><circle cx="164" cy="-8" r="8" fill="#FFD54F" stroke="#F9A825" stroke-width="2"/><circle cx="100" cy="0" r="8" fill="#FFD54F" stroke="#F9A825" stroke-width="2"/>`);
+
+provideArt('jetpack', `<rect x="8" y="104" width="30" height="76" rx="14" fill="#B0BEC5" stroke="#546E7A" stroke-width="3"/><rect x="162" y="104" width="30" height="76" rx="14" fill="#B0BEC5" stroke="#546E7A" stroke-width="3"/><path d="M12 180 L23 214 L34 180 Z" fill="#FF9800"/><path d="M166 180 L177 214 L188 180 Z" fill="#FF9800"/><circle cx="23" cy="128" r="7" fill="#4FC3F7"/><circle cx="177" cy="128" r="7" fill="#4FC3F7"/>`);
+
+provideArt('leaf', `<path d="M36 112 Q2 92 3 148 Q22 152 38 138 Z" fill="#66BB6A" stroke="#388E3C" stroke-width="3"/><path d="M34 124 Q16 128 6 142" stroke="#388E3C" stroke-width="3" fill="none"/><path d="M164 112 Q198 92 197 148 Q178 152 162 138 Z" fill="#66BB6A" stroke="#388E3C" stroke-width="3"/><path d="M166 124 Q184 128 194 142" stroke="#388E3C" stroke-width="3" fill="none"/>`);
+
+provideArt('mask', `<path fill-rule="evenodd" d="M36 70 Q70 42 100 68 Q130 42 164 70 Q164 112 128 110 Q108 108 100 94 Q92 108 72 110 Q36 112 36 70 Z M52 82 a18 17 0 1 0 36 0 a18 17 0 1 0 -36 0 Z M112 82 a18 17 0 1 0 36 0 a18 17 0 1 0 -36 0 Z" fill="#FFCA28" stroke="#FF8F00" stroke-width="3"/>`);
+
+provideArt('medal', `<path d="M72 132 L100 172 L128 132" stroke="#E53935" stroke-width="10" fill="none" stroke-linejoin="round"/><circle cx="100" cy="182" r="18" fill="#FFD54F" stroke="#F9A825" stroke-width="4"/><text x="100" y="190" text-anchor="middle" font-size="22" font-weight="900" fill="#F57F17" font-family="sans-serif">1</text>`);
+
+provideArt('monocle', `<circle cx="130" cy="82" r="31" fill="#B3E5FC" fill-opacity=".3" stroke="#C9A227" stroke-width="5"/><path d="M150 104 Q176 134 160 176" stroke="#C9A227" stroke-width="3" fill="none"/>`);
+
+provideArt('mustache', `<path d="M100 104 Q84 92 62 104 Q70 122 92 112 Q98 110 100 108 Q102 110 108 112 Q130 122 138 104 Q116 92 100 104 Z" fill="#4E342E"/>`);
+
+provideArt('pirate', `<path d="M46 50 Q50 2 100 2 Q150 2 154 50 Q100 30 46 50 Z" fill="#37474F" stroke="#FFD54F" stroke-width="4"/><circle cx="100" cy="22" r="9" fill="#fff"/><path d="M86 30 L114 40 M114 30 L86 40" stroke="#fff" stroke-width="4" stroke-linecap="round"/>`);
+
+provideArt('satchel', `<path d="M66 108 L150 196" stroke="#6D4C41" stroke-width="7" stroke-linecap="round"/><rect x="126" y="176" width="42" height="34" rx="8" fill="#8D6E63" stroke="#5D4037" stroke-width="4"/><path d="M126 186 Q147 202 168 186" fill="none" stroke="#5D4037" stroke-width="4"/><circle cx="147" cy="196" r="4" fill="#FFD54F"/>`);
+
+provideArt('scarf', `<path d="M44 136 Q100 164 156 136 L160 156 Q100 186 40 156 Z" fill="#E53935"/><path d="M122 164 L144 160 L150 206 L126 202 Z" fill="#C62828"/><path d="M60 146 l4 12 M82 152 l4 12 M104 154 l4 12 M126 150 l4 12" stroke="#FFCDD2" stroke-width="3" stroke-linecap="round"/>`);
+
+provideArt('shades', `<ellipse cx="70" cy="84" rx="31" ry="24" fill="#212121"/><ellipse cx="130" cy="84" rx="31" ry="24" fill="#212121"/><path d="M99 80 L101 80" stroke="#212121" stroke-width="6"/><path d="M40 78 L28 70 M160 78 L172 70" stroke="#212121" stroke-width="5" stroke-linecap="round"/><path d="M52 74 L64 66 M112 74 L124 66" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".7"/>`);
+
+provideArt('stargl', `<polygon points="70,48 79,69 102,71 85,87 90,110 70,98 50,110 55,87 38,71 61,69" fill="#FFF59D" fill-opacity=".45" stroke="#FFB300" stroke-width="5" stroke-linejoin="round"/><polygon points="130,48 139,69 162,71 145,87 150,110 130,98 110,110 115,87 98,71 121,69" fill="#FFF59D" fill-opacity=".45" stroke="#FFB300" stroke-width="5" stroke-linejoin="round"/>`);
+
+provideArt('tape', `<path d="M42 138 Q100 170 158 138 L158 152 Q100 186 42 152 Z" fill="#FFEE58" stroke="#F9A825" stroke-width="3"/><path d="M44 145 Q100 178 156 145" stroke="#5D4037" stroke-width="7" fill="none" stroke-dasharray="2 9"/><path d="M126 170 L142 168 L148 210 L132 212 Z" fill="#FFEE58" stroke="#F9A825" stroke-width="3"/>`);
+
+provideArt('tie', `<polygon points="90,136 110,136 104,148 96,148" fill="#1565C0"/><path d="M96 148 L104 148 L114 196 L100 210 L86 196 Z" fill="#1E88E5"/><path d="M92 164 L108 170 M90 180 L110 186" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`);
+
+provideArt('unicorn', `<polygon points="88,48 100,-18 112,48" fill="#FFF59D" stroke="#FFB300" stroke-width="3" stroke-linejoin="round"/><path d="M92 30 L108 22 M94 16 L105 10 M96 4 L103 0" stroke="#FFB300" stroke-width="3"/><circle cx="80" cy="48" r="9" fill="#F48FB1"/><circle cx="120" cy="48" r="9" fill="#81D4FA"/>`);
+
+provideArt('wizard', `<path d="M64 50 Q92 20 96 -16 Q122 12 138 50 Z" fill="#3949AB"/><ellipse cx="100" cy="50" rx="50" ry="9" fill="#283593"/><path d="M70 42 Q100 52 132 42" stroke="#FFD54F" stroke-width="5" fill="none"/><polygon points="100,14 102,19 108,20 103,23 105,28 100,26 95,28 97,23 92,20 98,19" fill="#FFEB3B"/><polygon points="114,30 116,34 120,34 117,37 118,41 114,39 110,41 111,37 108,34 112,34" fill="#FFEB3B"/><polygon points="88,31 89,34 93,34 90,37 91,40 88,38 85,40 86,37 83,34 87,34" fill="#FFEB3B"/>`);
+
 /* Тип завдання «choice» — кнопки з варіантами (типовий).
    task: { options:[{value,label|html}], correct } */
 (function () {
@@ -3441,6 +3509,7 @@ const Bonus = {
     const body = $('bonus-body');
     body.innerHTML = '<div class="joke"><svg class="char char-joke" viewBox="0 -20 200 250" aria-hidden="true"><use href="#char-art"/></svg>' +
       '<div class="joke-bubble"><p class="joke-text"></p><p class="joke-answer" hidden></p></div></div>';
+    adoptHeroes(body);
     body.querySelector('.joke-text').textContent = j.k === 'riddle' ? j.q : j.t;
     const more = $('bonus-more');
     more.hidden = false;
@@ -4600,10 +4669,10 @@ function importProgress(file) {
   r.readAsText(file);
 }
 
+function openProgress() { SFX.click(); $('progress-msg').textContent = ''; $('progress-msg').classList.remove('bad'); openModal('modal-progress'); }
+
 function initProgressUI() {
-  const open = () => { SFX.click(); $('progress-msg').textContent = ''; $('progress-msg').classList.remove('bad'); openModal('modal-progress'); };
-  $('btn-progress').addEventListener('click', open);
-  $('btn-win-save').addEventListener('click', open);
+  $('btn-win-save').addEventListener('click', openProgress);
   /* Примусове оновлення: прибирає кеш гри (прогрес НЕ чіпає) і перезавантажує сторінку */
   $('btn-refresh').addEventListener('click', async () => {
     SFX.click();
@@ -4890,7 +4959,7 @@ function flyStar(fromEl, n, icon) {
 
 
 /* ==========================================================
-   ТЕМИ ОФОРМЛЕННЯ. Перемикач — кнопка у правому верхньому куті (по колу).
+   ТЕМИ ОФОРМЛЕННЯ. Перемикач — ряд іконок у меню гравця (верхній правий кут).
    Нова тема: додайте блок :root[data-theme="id"] у style.css і рядок у THEMES.
    Вибір зберігається окремо від прогресу (ключ math-owl-theme) — це налаштування пристрою.
    ========================================================== */
@@ -4909,22 +4978,39 @@ function applyTheme(id, announce) {
   try { localStorage.setItem('math-owl-theme', th.id); } catch (e) { /* приватний режим */ }
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) meta.setAttribute('content', th.color);
-  const next = THEMES[(THEMES.indexOf(th) + 1) % THEMES.length];
-  const b = $('btn-theme');
-  b.textContent = th.icon;
-  b.title = `Тема: ${th.title}. Натисни — буде ${next.title.toLowerCase()}`;
-  b.setAttribute('aria-label', b.title);
+  document.querySelectorAll('[data-theme-id]').forEach((b) => {
+    const on = b.dataset.themeId === th.id;
+    b.setAttribute('aria-pressed', String(on));
+    b.classList.toggle('on', on);
+  });
   Hooks.emit('theme:changed', { id: th.id });
+}
+
+/* ряд іконок-тем для меню гравця (core/family.js) */
+function themePickerRow() {
+  const row = document.createElement('div');
+  row.className = 'dd-themes';
+  row.setAttribute('role', 'group');
+  row.setAttribute('aria-label', 'Колір сайту');
+  THEMES.forEach((t) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'theme-dot' + (t.id === themeId ? ' on' : '');
+    b.dataset.themeId = t.id;
+    b.textContent = t.icon;
+    b.title = t.title;
+    b.setAttribute('aria-label', 'Тема: ' + t.title);
+    b.setAttribute('aria-pressed', String(t.id === themeId));
+    b.addEventListener('click', () => { SFX.click(); applyTheme(t.id, true); });
+    row.appendChild(b);
+  });
+  return row;
 }
 
 function initTheme() {
   let saved = 'light';
   try { saved = localStorage.getItem('math-owl-theme') || 'light'; } catch (e) { /* ignore */ }
   applyTheme(saved, false);
-  $('btn-theme').addEventListener('click', () => {
-    SFX.click();
-    applyTheme(THEMES[(THEMES.findIndex((t) => t.id === themeId) + 1) % THEMES.length].id, true);
-  });
 }
 
 /* ==========================================================
@@ -5000,6 +5086,43 @@ function buildCharacterArt() {
   }
 }
 
+/* ---------- Герої на екранах = КОПІЇ малюнка помічника ----------
+   Раніше кожен екран показував <use href="#char-art">: різні браузери (Chromium, Firefox, Safari) по-різному
+   оновлюють такі «живі» посилання, і одяг міг не збігатися з розміром помічника. Тепер кожен екран отримує
+   власну копію готового малюнка (як у друзів), яка оновлюється при будь-якій зміні #char-art. */
+const HEROES = new Set();
+let heroSyncQueued = false;
+function adoptHeroes(root) {
+  (root || document).querySelectorAll('use[href="#char-art"]').forEach((u) => {
+    const svg = u.parentNode;
+    u.remove();
+    if (svg) HEROES.add(svg);
+  });
+  queueHeroSync();
+}
+function syncHeroes() {
+  heroSyncQueued = false;
+  const src = document.getElementById('char-art');
+  if (!src) return;
+  HEROES.forEach((svg) => {
+    if (!svg.isConnected) { HEROES.delete(svg); return; }
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    const copy = src.cloneNode(true);
+    copy.removeAttribute('id');
+    svg.appendChild(copy);
+  });
+}
+function queueHeroSync() {
+  if (heroSyncQueued) return;
+  heroSyncQueued = true;
+  (window.requestAnimationFrame || setTimeout)(syncHeroes);
+}
+function initHeroes() {
+  adoptHeroes(document);
+  const src = document.getElementById('char-art');
+  if (src && window.MutationObserver) new MutationObserver(queueHeroSync).observe(src, { childList: true, subtree: true, attributes: true });
+}
+
 /* Малюнок одного аксесуара додається на персонажа лише коли його вдягнено */
 function addAccessory(it) {
   const root = document.getElementById('char-art');
@@ -5060,6 +5183,75 @@ function switchCharacter(id) {
   Hooks.emit('character:changed', { id });
   say(lineOf(VOICE.hello));
   renderShop();
+}
+
+/* ==========================================================
+   ВИПАДАЮЧІ МЕНЮ. Правило інтерфейсу: однакові за змістом пункти, яких багато, збираємо в одне меню.
+   • ddBind(кнопка, панель, onOpen) — звичайне меню (верхнє меню гравця);
+   • renderPicker(контейнер, пункти, вибраний, onPick) — вибір одного з багатьох: до 3 пунктів — кнопки-«чіпи»,
+     більше — одна кнопка «Сова ▾», що розгортає список (помічники, гаманці класів/хобі тощо).
+   Закривається кліком поза меню, Esc або вибором пункту. Усе керується з клавіатури (Tab/Enter/Esc).
+   ========================================================== */
+const DD = { open: null };
+
+function ddClose() {
+  if (!DD.open) return;
+  DD.open.panel.hidden = true;
+  DD.open.btn.setAttribute('aria-expanded', 'false');
+  DD.open = null;
+}
+function ddToggle(btn, panel, onOpen) {
+  if (DD.open && DD.open.btn === btn) { ddClose(); return; }
+  ddClose();
+  if (onOpen) onOpen();
+  panel.hidden = false;
+  if (getComputedStyle(panel).position === 'fixed') panel.style.top = Math.round(btn.getBoundingClientRect().bottom + 8) + 'px';   // на вузьких екранах меню на всю ширину під кнопкою
+  btn.setAttribute('aria-expanded', 'true');
+  DD.open = { btn, panel };
+}
+function ddBind(btn, panel, onOpen) {
+  btn.setAttribute('aria-haspopup', 'true');
+  btn.setAttribute('aria-expanded', 'false');
+  btn.addEventListener('click', (e) => { e.stopPropagation(); SFX.click(); ddToggle(btn, panel, onOpen); });
+}
+
+/* items: [{id, label}]; opt.maxChips — скільки пунктів ще показувати кнопками (типово 3) */
+function renderPicker(box, items, selId, onPick, opt) {
+  box.innerHTML = '';
+  const max = (opt && opt.maxChips) || 3;
+  const chip = (it, extra) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'grade-chip' + (it.id === selId ? ' on' : '') + (extra || '');
+    b.textContent = it.label;
+    return b;
+  };
+  if (items.length <= max) {
+    items.forEach((it) => { const b = chip(it); b.addEventListener('click', () => { SFX.click(); onPick(it.id); }); box.appendChild(b); });
+    return;
+  }
+  const cur = items.find((it) => it.id === selId) || items[0];
+  const wrap = document.createElement('div');
+  wrap.className = 'dd inline';
+  const btn = chip({ id: cur.id, label: cur.label + ' ▾' }, ' dd-btn');
+  btn.classList.add('on');
+  const panel = document.createElement('div');
+  panel.className = 'dd-panel dd-grid';
+  panel.hidden = true;
+  items.forEach((it) => {
+    const b = chip(it);
+    b.addEventListener('click', () => { ddClose(); SFX.click(); onPick(it.id); });
+    panel.appendChild(b);
+  });
+  ddBind(btn, panel);
+  wrap.appendChild(btn);
+  wrap.appendChild(panel);
+  box.appendChild(wrap);
+}
+
+function initDropdowns() {
+  document.addEventListener('click', (e) => { if (DD.open && !DD.open.panel.contains(e.target)) ddClose(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && DD.open) { const b = DD.open.btn; ddClose(); b.focus(); } });
 }
 
 /* ==========================================================
@@ -5663,27 +5855,13 @@ function buildShop() {
   }
   /* вкладки гаманців */
   const bar = $('shop-grades');
-  bar.innerHTML = '';
-  ws.forEach((w) => {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'grade-chip' + (w === shopWalletId ? ' on' : '');
-    b.textContent = `${NODES[w].icon} ${NODES[w].title}`;
-    b.addEventListener('click', () => { SFX.click(); shopWalletId = w; buildShop(); renderShop(); });
-    bar.appendChild(b);
-  });
+  renderPicker(bar, ws.map((w) => ({ id: w, label: `${NODES[w].icon} ${NODES[w].title}` })), shopWalletId,
+    (w) => { shopWalletId = w; buildShop(); renderShop(); });
   bar.hidden = ws.length < 2;
   /* вибір персонажа */
   const cb = $('shop-chars');
-  cb.innerHTML = '';
-  CHARACTERS.forEach((c) => {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'grade-chip char-chip' + (c.id === G.character ? ' on' : '');
-    b.textContent = `${c.icon} ${c.name.nom}`;
-    b.addEventListener('click', () => { SFX.click(); switchCharacter(c.id); buildShop(); renderShop(); });
-    cb.appendChild(b);
-  });
+  renderPicker(cb, CHARACTERS.map((c) => ({ id: c.id, label: `${c.icon} ${c.name.nom}` })), G.character,
+    (id) => { switchCharacter(id); buildShop(); renderShop(); });
   cb.hidden = CHARACTERS.length < 2;
   const lb = $('shop-looks');
   lb.innerHTML = '';
@@ -5941,32 +6119,6 @@ function renderFriends(body) {
   const mine = frMyCard();
   body.appendChild(elx('h3', 'st-h', `👥 Друзі: ${st.f.length} з ${FRIENDS_MAX}`));
   const sec = elx('div', 'fr-box');
-
-  const meRow = elx('div', 'fr-me');
-  const nick = document.createElement('input');
-  nick.className = 'fr-nick'; nick.maxLength = 14; nick.placeholder = 'Моє прізвисько'; nick.value = st.nick;
-  nick.setAttribute('aria-label', 'Моє прізвисько');
-  nick.addEventListener('change', () => { st.nick = frClean(nick.value); nick.value = st.nick; frSave(); renderStatus(); });
-  meRow.appendChild(nick);
-  meRow.appendChild(elx('div', 'fr-note', 'Пиши прізвисько, а не справжнє ім’я. Друзі побачать лише те, що ти їм надішлеш.'));
-  const btns = elx('div', 'fr-btns');
-  const share = elx('button', 'mini-btn fr-share', '📤 Поділитися героєм'); share.type = 'button';
-  const copy = elx('button', 'mini-btn', '📋 Копіювати посилання'); copy.type = 'button';
-  const msg = elx('div', 'fr-msg'); msg.setAttribute('role', 'status');
-  const manual = (url) => {            // якщо буфер недоступний — показуємо посилання для ручного копіювання
-    const inp = document.createElement('input'); inp.className = 'fr-link'; inp.readOnly = true; inp.value = url;
-    msg.textContent = 'Скопіюй посилання і надішли другові:'; msg.appendChild(inp); inp.focus(); inp.select();
-  };
-  share.addEventListener('click', () => { SFX.click(); shareInvite({ kind: 'manual' }, msg); });
-  copy.addEventListener('click', async () => {
-    SFX.click();
-    const url = frLink(frMyCard());
-    try { await navigator.clipboard.writeText(url); msg.textContent = '✅ Посилання скопійовано!'; } catch (e) { manual(url); }
-  });
-  btns.appendChild(share); btns.appendChild(copy);
-  meRow.appendChild(btns); meRow.appendChild(msg);
-  sec.appendChild(meRow);
-
   /* рейтинг: я + друзі за зірками */
   const rows = st.f.map((c) => ({ c, me: false })).concat([{ c: mine, me: true }]).sort((a, b) => b.c[4] - a.c[4]);
   const list = elx('div', 'fr-list');
@@ -5974,6 +6126,39 @@ function renderFriends(body) {
   sec.appendChild(list);
   if (!st.f.length) sec.appendChild(elx('div', 'fr-empty', 'Поки що друзів немає. Надішли своє посилання — і попроси надіслати тобі своє!'));
   body.appendChild(sec);
+}
+
+/* «Поділитися героєм»: прізвисько + кнопки. У вікні «Успіхи» стоїть унизу, щоб не відволікати від успіхів;
+   те саме дублюється в меню гравця (див. family.js → renderMeMenu) */
+function renderShareBox(body) {
+  const st = frLoad();
+  body.appendChild(elx('h3', 'st-h', '📤 Поділитися героєм'));
+  const sec = elx('div', 'fr-box');
+  const meRow = elx('div', 'fr-me');
+  const nick = document.createElement('input');
+  nick.className = 'fr-nick'; nick.maxLength = 14; nick.placeholder = 'Моє прізвисько'; nick.value = st.nick;
+  nick.setAttribute('aria-label', 'Моє прізвисько');
+  nick.addEventListener('change', () => { st.nick = frClean(nick.value); nick.value = st.nick; frSave(); });
+  meRow.appendChild(nick);
+  meRow.appendChild(elx('div', 'fr-note', 'Пиши прізвисько, а не справжнє ім’я. Друзі побачать лише те, що ти їм надішлеш.'));
+  const btns = elx('div', 'fr-btns');
+  const share = elx('button', 'mini-btn fr-share', '📤 Поділитися героєм'); share.type = 'button';
+  const copy = elx('button', 'mini-btn', '📋 Копіювати посилання'); copy.type = 'button';
+  const msg = elx('div', 'fr-msg'); msg.setAttribute('role', 'status');
+  share.addEventListener('click', () => { SFX.click(); shareInvite({ kind: 'manual' }, msg); });
+  copy.addEventListener('click', () => { SFX.click(); frCopyLink(msg); });
+  btns.appendChild(share); btns.appendChild(copy);
+  meRow.appendChild(btns); meRow.appendChild(msg);
+  sec.appendChild(meRow);
+  body.appendChild(sec);
+}
+
+/* копіює посилання на мого героя; якщо буфер недоступний — показує посилання для ручного копіювання */
+async function frCopyLink(msg) {
+  const url = frLink(frMyCard());
+  try { await navigator.clipboard.writeText(url); msg.textContent = '✅ Посилання скопійовано!'; return; } catch (e) { /* нижче */ }
+  const inp = document.createElement('input'); inp.className = 'fr-link'; inp.readOnly = true; inp.value = url;
+  msg.textContent = 'Скопіюй посилання і надішли другові:'; msg.appendChild(inp); inp.focus(); inp.select();
 }
 
 function frRow(c, isMe, place, myStars) {
@@ -6087,14 +6272,52 @@ function famOpen(view) {
   famRender();
   openModal('modal-family');
 }
-function famClose() { FAM.unlocked = false; FAM.confirmId = ''; closeModal('modal-family'); renderHomeWho(); }
+function famClose() { FAM.unlocked = false; FAM.confirmId = ''; closeModal('modal-family'); renderMeBtn(); }
 
-function renderHomeWho() {
-  const b = $('home-who');
+/* кнопка меню в шапці: «🦉 Оля ▾» */
+function renderMeBtn() {
+  const b = $('btn-me');
   if (!b) return;
   const p = profById(profCurrent());
-  b.textContent = `${p.ava} ${profName(p)} ▾`;
-  b.setAttribute('aria-label', `Гравець: ${profName(p)}. Змінити гравця`);
+  b.textContent = p.ava + ' ';
+  const sp = document.createElement('span');
+  sp.id = 'me-name'; sp.textContent = profName(p);
+  b.appendChild(sp);
+  b.appendChild(document.createTextNode(' ▾'));
+  b.setAttribute('aria-label', `Меню гравця: ${profName(p)}`);
+}
+
+/* ---------- Єдине меню гравця: гравці · прогрес · поділитися · для батьків · колір сайту ---------- */
+function renderMeMenu() {
+  const m = $('menu-me');
+  m.innerHTML = '';
+  const item = (icon, label, fn, cls) => {
+    const b = famText('button', 'dd-item' + (cls ? ' ' + cls : ''), `${icon} ${label}`);
+    b.type = 'button';
+    b.addEventListener('click', () => { ddClose(); fn(); });
+    return b;
+  };
+  m.appendChild(famText('div', 'dd-title', 'Хто грає'));
+  const cur = profCurrent();
+  profStore().list.forEach((p) => {
+    const sm = profSummary(p.id);
+    const b = item(p.ava, `${profName(p)}${sm.has ? ' · ⭐ ' + sm.stars : ''}${p.id === cur ? ' ✓' : ''}`, () => { if (p.id !== cur) profSwitch(p.id); }, p.id === cur ? 'on' : '');
+    m.appendChild(b);
+  });
+  if (profStore().list.length < PROFILES_MAX) m.appendChild(item('➕', 'Новий гравець', () => famOpen('create')));
+  m.appendChild(famText('hr', 'dd-sep', ''));
+  m.appendChild(item('💾', 'Мій прогрес (зберегти / завантажити)', () => openProgress()));
+  const msg = famText('div', 'fr-msg dd-msg', '');
+  msg.setAttribute('role', 'status');
+  const sh = famText('button', 'dd-item', '📤 Поділитися героєм');
+  sh.type = 'button';
+  sh.addEventListener('click', (e) => { e.stopPropagation(); shareInvite({ kind: 'manual' }, msg); });
+  m.appendChild(sh);
+  m.appendChild(msg);
+  m.appendChild(item('🔒', 'Для батьків', () => { FAM.unlocked = false; FAM.gate = null; famOpen('gate'); }));
+  m.appendChild(famText('hr', 'dd-sep', ''));
+  m.appendChild(famText('div', 'dd-title', '🎨 Колір сайту'));
+  m.appendChild(themePickerRow());
 }
 
 function famAvatarPicker(selected, onPick) {
@@ -6232,7 +6455,7 @@ function famParent(box, title) {
     if (FAM.confirmId === p.id) {
       const c = el('div', 'fam-confirm');
       c.appendChild(famText('span', '', `Видалити «${profName(p)}» разом з усім прогресом? Це не можна скасувати.`));
-      c.appendChild(famBtn('Так, видалити', 'mini-btn danger', () => { const id = p.id; FAM.confirmId = ''; profDelete(id); FAM.msg = 'Видалено.'; famRender(); renderHomeWho(); }));
+      c.appendChild(famBtn('Так, видалити', 'mini-btn danger', () => { const id = p.id; FAM.confirmId = ''; profDelete(id); FAM.msg = 'Видалено.'; famRender(); renderMeBtn(); }));
       c.appendChild(famBtn('Ні', 'mini-btn', () => { FAM.confirmId = ''; famRender(); }));
       list.appendChild(c);
     }
@@ -6278,7 +6501,7 @@ function famEdit(box, title) {
   inp.setAttribute('aria-label', "Ім'я");
   box.appendChild(inp);
   box.appendChild(famAvatarPicker(sel));
-  const save = () => { profUpdate(p.id, { name: inp.value, ava: sel.v }); FAM.view = 'parent'; FAM.msg = 'Збережено.'; famRender(); renderHomeWho(); };
+  const save = () => { profUpdate(p.id, { name: inp.value, ava: sel.v }); FAM.view = 'parent'; FAM.msg = 'Збережено.'; famRender(); renderMeBtn(); };
   inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') save(); });
   const row = el('div', 'win-buttons');
   row.appendChild(famBtn('Зберегти ✔', 'big-btn', save));
@@ -6320,10 +6543,10 @@ function famImportFile(file) {
 }
 
 function initFamily() {
-  $('home-who').addEventListener('click', () => { SFX.click(); FAM.unlocked = false; famOpen('pick'); });
+  ddBind($('btn-me'), $('menu-me'), renderMeMenu);
   $('file-family').addEventListener('change', (e) => { famImportFile(e.target.files[0]); e.target.value = ''; });
   $('modal-family').querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', famClose));
-  renderHomeWho();
+  renderMeBtn();
   /* на спільному пристрої одразу питаємо «Хто грає?» (один раз за відкриття вкладки) */
   let asked = false;
   try { asked = sessionStorage.getItem('math-owl-asked') === '1'; sessionStorage.setItem('math-owl-asked', '1'); } catch (e) { asked = true; }
@@ -6525,8 +6748,8 @@ function renderStatus() {
   const art = document.createElementNS(SVG_NS, 'svg');
   art.setAttribute('viewBox', '0 -20 200 250');
   art.setAttribute('class', 'char st-char');
-  art.innerHTML = '<use href="#char-art"/>';
   card.appendChild(art);
+  HEROES.add(art); queueHeroSync();
   const info = elx('div', 'st-info');
   info.appendChild(elx('div', 'st-name', `${CHAR.def.icon} ${CHAR.def.name.nom} — ${CHAR.stage.title}`));
   if (next) {
@@ -6588,6 +6811,9 @@ function renderStatus() {
     grid.appendChild(b);
   });
   body.appendChild(grid);
+
+  /* поділитися героєм — унизу, щоб не відволікати від успіхів */
+  renderShareBox(body);
 }
 
 function initStatus() {
@@ -6678,6 +6904,7 @@ function init() {
   finalizeRegistry();
   loadState();
   refreshTermUnlocks();
+  initHeroes();
   refreshCharacter(false);
   bindEvents();
   initShop();
@@ -6686,6 +6913,7 @@ function init() {
   initInvite();
   initProgressUI();
   initTheme();
+  initDropdowns();
   initHome();
   initFamily();
   showScreen('home');

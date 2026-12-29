@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Світ знань</title>
-  <link rel="stylesheet" href="style.css?v=31">
+  <link rel="stylesheet" href="style.css?v=35">
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <meta name="theme-color" content="#2f6fed">
@@ -33,9 +33,12 @@
         <div class="stars-badge" id="stars-badge" title="Мої нагороди"><span id="stars-icon">⭐</span> <span id="stars-count">0</span></div>
         <button class="icon-btn" id="btn-status" type="button" title="Мої успіхи">🏅 <span>Успіхи</span></button>
         <button class="icon-btn" id="btn-shop" type="button">🛍️ <span>Магазин</span></button>
-        <button class="icon-btn" id="btn-progress" type="button" title="Зберегти або завантажити прогрес">💾 <span>Прогрес</span></button>
         <button class="icon-btn" id="btn-sound" type="button" aria-pressed="true" title="Звук">🔊</button>
-        <button class="icon-btn" id="btn-theme" type="button" title="Змінити тему">🌙</button>
+        <!-- одне меню гравця: гравці, прогрес (збереження), поділитися героєм, для батьків, колір сайту -->
+        <div class="dd hud-menu">
+          <button class="icon-btn" id="btn-me" type="button" aria-controls="menu-me" title="Гравець і налаштування">🦉 <span id="me-name">Гравець</span> ▾</button>
+          <div class="dd-panel dd-right" id="menu-me" hidden></div>
+        </div>
       </div>
     </div>
   </header>
@@ -46,7 +49,6 @@
       <!-- ============ Екран 0: головна — привітання від помічника ============ -->
       <section id="screen-home" class="screen active">
         <div class="home">
-          <button id="home-who" class="home-who" type="button">🦉 Гравець ▾</button>
           <div id="home-bubble" class="home-bubble" aria-live="polite"></div>
           <button id="home-char" class="home-char" type="button" aria-label="Привітатися з помічником">
             <svg class="char" viewBox="0 -20 200 250" aria-hidden="true"><use href="#char-art"/></svg>
@@ -194,7 +196,7 @@
       </div>
       <input id="file-import" type="file" accept=".json,application/json" hidden>
       <p id="progress-msg" class="progress-msg" role="status"></p>
-      <p class="progress-ver">Версія гри: <b id="app-ver">v31</b>
+      <p class="progress-ver">Версія гри: <b id="app-ver">v35</b>
         <button id="btn-refresh" class="mini-btn" type="button">🔄 Оновити гру</button></p>
     </div>
   </div>
@@ -242,7 +244,7 @@
   <!-- Шар для конфетті та зірочок -->
   <div id="confetti-layer" class="confetti-layer" aria-hidden="true"></div>
 
-  <script src="game.js?v=31" defer></script>
+  <script src="game.js?v=35" defer></script>
   <script>
     /* Режим «застосунок» та офлайн — лише коли гра відкрита з сайту (http/https) */
     if ("serviceWorker" in navigator && /^https?:/.test(location.protocol)) {
