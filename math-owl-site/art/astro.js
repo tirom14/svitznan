@@ -1,0 +1,1 @@
+provideArt('astro', `<circle cx="100" cy="80" r="80" fill="#B3E5FC" fill-opacity=".18" stroke="#90A4AE" stroke-width="7"/><path d="M42 52 Q56 24 86 14" stroke="#fff" stroke-width="8" fill="none" stroke-linecap="round"/><line x1="100" y1="0" x2="100" y2="-14" stroke="#90A4AE" stroke-width="5"/><circle cx="100" cy="-18" r="7" fill="#E53935"/>`);

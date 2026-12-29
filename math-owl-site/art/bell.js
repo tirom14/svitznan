@@ -1,0 +1,1 @@
+provideArt('bell', `<path d="M46 138 Q100 164 154 138" stroke="#8D6E63" stroke-width="7" fill="none"/><path d="M84 180 Q84 150 100 150 Q116 150 116 180 L122 188 L78 188 Z" fill="#FFCA28" stroke="#FF8F00" stroke-width="3"/><circle cx="100" cy="193" r="6" fill="#8D6E63"/>`);

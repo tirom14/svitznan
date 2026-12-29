@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Світ знань</title>
-  <link rel="stylesheet" href="style.css?v=27">
+  <link rel="stylesheet" href="style.css?v=31">
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <meta name="theme-color" content="#2f6fed">
@@ -46,6 +46,7 @@
       <!-- ============ Екран 0: головна — привітання від помічника ============ -->
       <section id="screen-home" class="screen active">
         <div class="home">
+          <button id="home-who" class="home-who" type="button">🦉 Гравець ▾</button>
           <div id="home-bubble" class="home-bubble" aria-live="polite"></div>
           <button id="home-char" class="home-char" type="button" aria-label="Привітатися з помічником">
             <svg class="char" viewBox="0 -20 200 250" aria-hidden="true"><use href="#char-art"/></svg>
@@ -107,6 +108,7 @@
         <div class="task-card">
           <p id="task-text" class="task-text">Скільки буде 3 + 4?</p>
           <div id="task-visual" class="task-visual" aria-hidden="true"></div>
+          <div id="task-media" class="task-media" hidden></div>
         </div>
 
         <div id="answers" class="answers">
@@ -170,6 +172,16 @@
     </div>
   </div>
 
+  <!-- ============ Гравці та батьки ============ -->
+  <div id="modal-family" class="modal" hidden>
+    <div class="modal-box">
+      <button class="modal-close" type="button" data-close aria-label="Закрити">✖</button>
+      <h2 id="family-title" class="modal-title">Хто грає?</h2>
+      <div id="family-body" class="family-body"></div>
+      <input id="file-family" type="file" accept=".json,application/json" hidden>
+    </div>
+  </div>
+
   <!-- ============ Збереження прогресу ============ -->
   <div id="modal-progress" class="modal" hidden>
     <div class="modal-box">
@@ -182,7 +194,7 @@
       </div>
       <input id="file-import" type="file" accept=".json,application/json" hidden>
       <p id="progress-msg" class="progress-msg" role="status"></p>
-      <p class="progress-ver">Версія гри: <b id="app-ver">v27</b>
+      <p class="progress-ver">Версія гри: <b id="app-ver">v31</b>
         <button id="btn-refresh" class="mini-btn" type="button">🔄 Оновити гру</button></p>
     </div>
   </div>
@@ -230,7 +242,7 @@
   <!-- Шар для конфетті та зірочок -->
   <div id="confetti-layer" class="confetti-layer" aria-hidden="true"></div>
 
-  <script src="game.js?v=27" defer></script>
+  <script src="game.js?v=31" defer></script>
   <script>
     /* Режим «застосунок» та офлайн — лише коли гра відкрита з сайту (http/https) */
     if ("serviceWorker" in navigator && /^https?:/.test(location.protocol)) {
