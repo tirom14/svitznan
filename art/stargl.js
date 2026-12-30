@@ -1,0 +1,1 @@
+provideArt('stargl', `<polygon points="70,48 79,69 102,71 85,87 90,110 70,98 50,110 55,87 38,71 61,69" fill="#FFF59D" fill-opacity=".45" stroke="#FFB300" stroke-width="5" stroke-linejoin="round"/><polygon points="130,48 139,69 162,71 145,87 150,110 130,98 110,110 115,87 98,71 121,69" fill="#FFF59D" fill-opacity=".45" stroke="#FFB300" stroke-width="5" stroke-linejoin="round"/>`);

@@ -1,0 +1,1 @@
+provideArt('tie', `<polygon points="90,136 110,136 104,148 96,148" fill="#1565C0"/><path d="M96 148 L104 148 L114 196 L100 210 L86 196 Z" fill="#1E88E5"/><path d="M92 164 L108 170 M90 180 L110 186" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`);

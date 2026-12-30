@@ -1,0 +1,1 @@
+provideArt('unicorn', `<polygon points="88,48 100,-18 112,48" fill="#FFF59D" stroke="#FFB300" stroke-width="3" stroke-linejoin="round"/><path d="M92 30 L108 22 M94 16 L105 10 M96 4 L103 0" stroke="#FFB300" stroke-width="3"/><circle cx="80" cy="48" r="9" fill="#F48FB1"/><circle cx="120" cy="48" r="9" fill="#81D4FA"/>`);

@@ -1191,3 +1191,34 @@ body.on-home #stars-badge { display: none; }
   .hud-right { width: 100%; justify-content: center; flex-wrap: wrap; }
   .logo { justify-content: center; }
 }
+
+/* =========================================================
+   «Балування»: помічник жартома привертає увагу (core/attention.js, attention/effects.js)
+   ========================================================= */
+#fx-layer { position: fixed; inset: 0; pointer-events: none; z-index: 900; overflow: hidden; }
+#calm-pop {
+  position: fixed; left: 50%; bottom: 14%; z-index: 950; transform: translate(-50%, 30px) scale(.8); opacity: 0; pointer-events: none;
+  display: flex; align-items: center; gap: 12px; max-width: min(92vw, 520px);
+  background: #fff; color: #234; border: 3px solid #ffb74d; border-radius: 22px; padding: 12px 18px;
+  box-shadow: 0 5px 0 #f0a030, 0 12px 28px rgba(0, 0, 0, .25); font-size: 22px; line-height: 1.25; font-weight: 700;
+}
+#calm-pop.show { opacity: 1; pointer-events: auto; transform: translate(-50%, 0) scale(1); transition: transform .35s cubic-bezier(.2, 1.6, .4, 1), opacity .2s; cursor: pointer; }
+#calm-pop .calm-ico { font-size: 44px; flex: none; animation: wobble .8s ease 2; }
+:root[data-theme="night"] #calm-pop, :root[data-theme="forest"] #calm-pop { background: #2b3350; color: #fff; }
+.fx-shake { animation: fxShake .8s ease; }
+@keyframes fxShake { 0%, 100% { transform: translate(0, 0); } 10% { transform: translate(-14px, 6px) rotate(-1deg); } 20% { transform: translate(12px, -8px) rotate(1deg); } 30% { transform: translate(-12px, 4px); } 40% { transform: translate(10px, 8px) rotate(1deg); } 50% { transform: translate(-8px, -6px); } 60% { transform: translate(8px, 4px); } 80% { transform: translate(-4px, 2px); } }
+.fx-tilt { animation: fxTilt 1.3s ease; transform-origin: 50% 80%; }
+@keyframes fxTilt { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-4deg); } 55% { transform: rotate(3.5deg); } 80% { transform: rotate(-1.5deg); } }
+.fx-jelly button, .fx-jelly .opt, .fx-jelly .mascot-btn { animation: fxJelly 1s ease; }
+.fx-jelly button:nth-child(2n), .fx-jelly .opt:nth-child(2n) { animation-delay: .12s; }
+.fx-jelly button:nth-child(3n), .fx-jelly .opt:nth-child(3n) { animation-delay: .24s; }
+@keyframes fxJelly { 0%, 100% { transform: scale(1, 1); } 25% { transform: scale(1.14, .86); } 45% { transform: scale(.88, 1.14); } 65% { transform: scale(1.06, .94); } 85% { transform: scale(.98, 1.02); } }
+.fx-spin { animation: fxSpin .9s ease; transform-box: fill-box; transform-origin: 50% 60%; }
+@keyframes fxSpin { to { transform: rotate(360deg) scale(1); } 50% { transform: rotate(180deg) scale(1.15); } }
+.fx-fall { position: absolute; top: -60px; animation: fxFall 2.2s ease-in forwards; }
+@keyframes fxFall { to { transform: translateY(112vh) rotate(360deg); } }
+.fx-peek { position: absolute; left: 50%; top: 50%; font-size: min(60vw, 340px); line-height: 1; animation: fxPeek 1.6s ease forwards; }
+@keyframes fxPeek { 0% { transform: translate(-50%, 160%) scale(.5); opacity: 0; } 30% { transform: translate(-50%, -50%) scale(1); opacity: 1; } 70% { transform: translate(-50%, -50%) scale(1.08) rotate(-4deg); opacity: 1; } 100% { transform: translate(-50%, -160%) scale(.7); opacity: 0; } }
+.fx-sleep { position: absolute; inset: 0; background: rgba(20, 30, 60, .55); display: flex; align-items: center; justify-content: center; gap: 18px; font-size: 64px; animation: fxSleep 1.8s ease forwards; }
+.fx-sleep span:nth-child(2) { font-size: 90px; } .fx-sleep span { animation: bob 1s ease infinite; }
+@keyframes fxSleep { 0% { opacity: 0; } 25%, 70% { opacity: 1; } 100% { opacity: 0; } }
