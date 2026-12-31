@@ -289,6 +289,7 @@ function famClose() { FAM.unlocked = false; FAM.confirmId = ''; closeModal('moda
 function renderMeMenu() {
   const m = $('menu-me');
   m.innerHTML = '';
+  m.classList.add('dd-compact');                      // без прокрутки: гравці й дії в дві колонки, див. .dd-compact у style.css
   const item = (icon, label, fn, cls) => {
     const b = famText('button', 'dd-item' + (cls ? ' ' + cls : ''), `${icon} ${label}`);
     b.type = 'button';
@@ -297,27 +298,31 @@ function renderMeMenu() {
   };
   m.appendChild(famText('div', 'dd-title', 'Хто грає'));
   const cur = profCurrent();
+  const players = famText('div', 'dd-two', '');
   profStore().list.forEach((p) => {
     const sm = profSummary(p.id);
-    const b = item(p.ava, `${profName(p)}${sm.has ? ' · ⭐ ' + sm.stars : ''}${p.id === cur ? ' ✓' : ''}`, () => { if (p.id !== cur) profSwitch(p.id); }, p.id === cur ? 'on' : '');
-    m.appendChild(b);
+    players.appendChild(item(p.ava, `${profName(p)}${sm.has ? ' · ⭐ ' + sm.stars : ''}${p.id === cur ? ' ✓' : ''}`, () => { if (p.id !== cur) profSwitch(p.id); }, p.id === cur ? 'on' : ''));
   });
-  if (profStore().list.length < PROFILES_MAX) m.appendChild(item('➕', 'Новий гравець', () => famOpen('create')));
+  if (profStore().list.length < PROFILES_MAX) players.appendChild(item('➕', 'Новий гравець', () => famOpen('create')));
+  m.appendChild(players);
   m.appendChild(famText('hr', 'dd-sep', ''));
-  m.appendChild(item('💾', 'Мій прогрес (зберегти / завантажити)', () => openProgress()));
+  const acts = famText('div', 'dd-two', '');
+  acts.appendChild(item('💾', 'Мій прогрес', () => openProgress()));
+  const sh = famText('button', 'dd-item', '📤 Поділитися');
+  sh.type = 'button';
   const msg = famText('div', 'fr-msg dd-msg', '');
   msg.setAttribute('role', 'status');
-  const sh = famText('button', 'dd-item', '📤 Поділитися героєм');
-  sh.type = 'button';
   sh.addEventListener('click', (e) => { e.stopPropagation(); shareInvite({ kind: 'manual' }, msg); });
-  m.appendChild(sh);
+  acts.appendChild(sh);
+  acts.appendChild(item('🔒', 'Для батьків', () => { FAM.unlocked = false; FAM.gate = null; famOpen('gate'); }));
+  acts.appendChild(item('🔄', 'Оновити гру', () => forceUpdate()));
+  m.appendChild(acts);
   m.appendChild(msg);
-  m.appendChild(item('🔒', 'Для батьків', () => { FAM.unlocked = false; FAM.gate = null; famOpen('gate'); }));
   m.appendChild(famText('hr', 'dd-sep', ''));
-  m.appendChild(famText('div', 'dd-title', '🎨 Колір сайту'));
-  m.appendChild(themePickerRow());
-  m.appendChild(famText('hr', 'dd-sep', ''));
-  m.appendChild(item('🔄', 'Оновити гру', () => forceUpdate()));
+  const theme = famText('div', 'dd-theme', '');
+  theme.appendChild(famText('span', 'dd-title', '🎨 Колір'));
+  theme.appendChild(themePickerRow());
+  m.appendChild(theme);
   m.appendChild(famText('div', 'dd-ver', 'Версія гри: ' + APP_VERSION));
 }
 

@@ -1241,3 +1241,12 @@ body.on-home #stars-badge { display: none; }
 .cq-bubble::after { display: none; }
 .cq-prog { justify-content: center; }
 .cq-skip { align-self: center; }
+
+/* меню «Гравець» без прокрутки (v0.4.1): компактні рядки, гравці й дії у дві колонки */
+.dd-panel.dd-compact { max-height: none; overflow: visible; gap: 4px; padding: 8px; min-width: min(92vw, 340px); }
+.dd-compact .dd-two { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+.dd-compact .dd-item { font-size: 16px; min-height: 40px; padding: 6px 10px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dd-compact .dd-sep { margin: 2px 0; }
+.dd-compact .dd-theme { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 0 4px; }
+.dd-compact .dd-theme > * { margin: 0; }
+.dd-compact .dd-ver { padding: 2px 8px 0; font-size: 13px; }
