@@ -1,6 +1,8 @@
 'use strict';
 
 
+const APP_VERSION = '0.4.0';
+
 /* Спільні допоміжні функції та візуальні помічники для генераторів завдань.
    Складність задає число t від 0 до 1: t = (підрівень − 1 + номер завдання / 10) / 20. */
 /* ---------- Загальні допоміжні функції ---------- */
@@ -1098,13 +1100,16 @@ function validateCourses(runs) {
   return problems;
 }
 
-/* ---------- Ефекти «привернути увагу» (коли дитина б'є по екрану й балується) ----------
-   registerAttention('id', function (ctx) {...})  — ctx: { level (1 або 2), icon (емодзі помічника), fx (шар для ефектів) }.
-   Новий ефект = новий файл у src/attention/ із одним викликом; ядро (core/attention.js) бере випадковий, що не повторює попередній. */
+/* ---------- Ефекти «привернути увагу» (2-га сходинка реакції на балування) ----------
+   registerAttention('id', function (ctx) {...}, ['коментар помічника', ...])
+   ctx: { icon (емодзі помічника), fx (шар для ефектів) }. Коментарі підходять САМЕ до цього ефекту (можна {nom}/{gen}…).
+   Новий ефект = один виклик у src/attention/; ядро (core/attention.js) бере випадковий і не повторює попередній поспіль. */
 const ATTENTION = {};
-function registerAttention(id, run) {
+const ATTENTION_LINES = {};
+function registerAttention(id, run, lines) {
   if (!ID_PATTERN.test(id || '') || typeof run !== 'function' || ATTENTION[id]) { console.error('registerAttention: поганий або повторний id', id); return; }
   ATTENTION[id] = run;
+  ATTENTION_LINES[id] = Array.isArray(lines) ? lines : [];
 }
 
 /* ==========================================================
@@ -1123,25 +1128,25 @@ registerNode({ id: 'extra', placeholder: true, title: 'Для цікавості
 /* ЗГЕНЕРОВАНО tools/split-courses.js: описи розділів; завдання — у chunks/c-*.js (підвантажуються за потреби) */
 
 /* опис: src/courses/english1/animals.js → chunks/c-english1-animals.js */
-registerCourse({"id":"english1-animals","grade":1,"subject":"english","order":1,"title":"Тварини","icon":"🐱","color":"teal","desc":"Слова про тварин","intro":["Hello! Сьогодні вчимо слова про тварин."],"tips":["Слова легко вивчити, якщо їх повторювати."],"subs":4,"lazy":"chunks/c-english1-animals.js?v=39"});
+registerCourse({"id":"english1-animals","grade":1,"subject":"english","order":1,"title":"Тварини","icon":"🐱","color":"teal","desc":"Слова про тварин","intro":["Hello! Сьогодні вчимо слова про тварин."],"tips":["Слова легко вивчити, якщо їх повторювати."],"subs":4,"lazy":"chunks/c-english1-animals.js?v=0.4.0"});
 
 /* опис: src/courses/english1/numbers.js → chunks/c-english1-numbers.js */
-registerCourse({"id":"english1-numbers","grade":1,"subject":"english","order":2,"title":"Числа","icon":"🔢","color":"orange","desc":"Числа від 1 до 10","intro":["One, two, three! Рахуємо англійською."],"tips":["Рахуй на пальцях — так легше запам’ятати."],"subs":3,"lazy":"chunks/c-english1-numbers.js?v=39"});
+registerCourse({"id":"english1-numbers","grade":1,"subject":"english","order":2,"title":"Числа","icon":"🔢","color":"orange","desc":"Числа від 1 до 10","intro":["One, two, three! Рахуємо англійською."],"tips":["Рахуй на пальцях — так легше запам’ятати."],"subs":3,"lazy":"chunks/c-english1-numbers.js?v=0.4.0"});
 
 /* опис: src/courses/math1_castle.js → chunks/c-math1_castle.js */
-registerCourse({"id":"math1-castle","grade":1,"subject":"math","order":4,"title":"Геометричний замок","icon":"🏰","color":"purple","desc":"Фігури і форми","intro":["Круг — він і в Африці круг.","У замку все гарне, а найбільше кути.","Фігури! Скажи ж, цікаво?"],"tips":["У квадрата сторони однакові. Бо він справедливий.","Куля котиться. Куб — ні. Тому й куб.","Трикутник має три кути. Це не секрет."],"items":[{"id":"hat","slot":"head","icon":"🎉","name":"Капелюшок","price":5,"need":0,"line":"Свято! Невідомо чиє, але свято."},{"id":"jester","slot":"head","icon":"🤡","name":"Ковпак блазня","price":22,"need":8,"line":"Дзень-дзелень! Королю — гарного дня."},{"id":"crown","slot":"head","icon":"👑","name":"Корона","price":40,"need":15,"line":"Ваша Совість… тобто Високість!"},{"id":"helmet","slot":"head","icon":"🛡️","name":"Лицарський шолом","price":55,"need":22,"line":"Ніхто не страшний, коли ти в шоломі."},{"id":"wizard","slot":"head","icon":"🧙","name":"Чарівний капелюх","price":85,"need":38,"line":"Абракадабра! Дві цукерки — і п’ять."},{"id":"bigcrown","slot":"head","icon":"🏆","name":"Велика корона","price":120,"need":52,"line":"Тепер я королева лісу, замку й кухні."}],"lazy":"chunks/c-math1_castle.js?v=39"});
+registerCourse({"id":"math1-castle","grade":1,"subject":"math","order":4,"title":"Геометричний замок","icon":"🏰","color":"purple","desc":"Фігури і форми","intro":["Круг — він і в Африці круг.","У замку все гарне, а найбільше кути.","Фігури! Скажи ж, цікаво?"],"tips":["У квадрата сторони однакові. Бо він справедливий.","Куля котиться. Куб — ні. Тому й куб.","Трикутник має три кути. Це не секрет."],"items":[{"id":"hat","slot":"head","icon":"🎉","name":"Капелюшок","price":5,"need":0,"line":"Свято! Невідомо чиє, але свято."},{"id":"jester","slot":"head","icon":"🤡","name":"Ковпак блазня","price":22,"need":8,"line":"Дзень-дзелень! Королю — гарного дня."},{"id":"crown","slot":"head","icon":"👑","name":"Корона","price":40,"need":15,"line":"Ваша Совість… тобто Високість!"},{"id":"helmet","slot":"head","icon":"🛡️","name":"Лицарський шолом","price":55,"need":22,"line":"Ніхто не страшний, коли ти в шоломі."},{"id":"wizard","slot":"head","icon":"🧙","name":"Чарівний капелюх","price":85,"need":38,"line":"Абракадабра! Дві цукерки — і п’ять."},{"id":"bigcrown","slot":"head","icon":"🏆","name":"Велика корона","price":120,"need":52,"line":"Тепер я королева лісу, замку й кухні."}],"lazy":"chunks/c-math1_castle.js?v=0.4.0"});
 
 /* опис: src/courses/math1_forest.js → chunks/c-math1_forest.js */
-registerCourse({"id":"math1-forest","grade":1,"subject":"math","order":1,"title":"Числовий ліс","icon":"🌳","color":"green","desc":"Додаємо і віднімаємо","intro":["Рахуємо! Хто ж за нас порахує?","Горішки самі себе не порахують.","Ліс шумить, а ми лічимо."],"tips":["Не вмієш — рахуй на пальцях. Пальці — то арифмометр.","Стрибай через десяток, як через калюжу.","Додавання: було трохи, стало більше."],"items":[{"id":"leaf","slot":"back","icon":"🍃","name":"Листяні крильця","price":8,"need":0,"line":"Тепер я лісова. Майже фея."},{"id":"satchel","slot":"back","icon":"👜","name":"Сумка з горішками","price":20,"need":8,"line":"Горішки — на чорний день. День сьогодні світлий."},{"id":"butterfly","slot":"back","icon":"🦋","name":"Крила-метелика","price":50,"need":22,"line":"Я метелик! Правда, важкий."},{"id":"fairy","slot":"back","icon":"🧚","name":"Чарівні крила","price":100,"need":42,"line":"Оце так розкіш. Прямо в казку!"}],"lazy":"chunks/c-math1_forest.js?v=39"});
+registerCourse({"id":"math1-forest","grade":1,"subject":"math","order":1,"title":"Числовий ліс","icon":"🌳","color":"green","desc":"Додаємо і віднімаємо","intro":["Рахуємо! Хто ж за нас порахує?","Горішки самі себе не порахують.","Ліс шумить, а ми лічимо."],"tips":["Не вмієш — рахуй на пальцях. Пальці — то арифмометр.","Стрибай через десяток, як через калюжу.","Додавання: було трохи, стало більше."],"items":[{"id":"leaf","slot":"back","icon":"🍃","name":"Листяні крильця","price":8,"need":0,"line":"Тепер я лісова. Майже фея."},{"id":"satchel","slot":"back","icon":"👜","name":"Сумка з горішками","price":20,"need":8,"line":"Горішки — на чорний день. День сьогодні світлий."},{"id":"butterfly","slot":"back","icon":"🦋","name":"Крила-метелика","price":50,"need":22,"line":"Я метелик! Правда, важкий."},{"id":"fairy","slot":"back","icon":"🧚","name":"Чарівні крила","price":100,"need":42,"line":"Оце так розкіш. Прямо в казку!"}],"lazy":"chunks/c-math1_forest.js?v=0.4.0"});
 
 /* опис: src/courses/math1_scales.js → chunks/c-math1_scales.js */
-registerCourse({"id":"math1-scales","grade":1,"subject":"math","order":2,"title":"Терези порівняння","icon":"⚖️","color":"orange","desc":"Більше, менше чи рівно?","intro":["Терези не брешуть. Майже ніколи.","Що більше — те більше. Така ось філософія.","Порівнюємо! Люди це люблять."],"tips":["Рахуй спочатку, порівнюй потім. Так мудріше.","Дзьоб дивиться на більше число. Знак теж.","Знак «=» — це коли все чесно."],"items":[{"id":"glasses","slot":"face","icon":"🕶️","name":"Окуляри","price":10,"need":0,"line":"Тепер я ще розумніша. Хоч куди!"},{"id":"stargl","slot":"face","icon":"🤩","name":"Зоряні окуляри","price":18,"need":6,"line":"Бачу зірки. Не від болю — від краси."},{"id":"mustache","slot":"face","icon":"🥸","name":"Вуса","price":30,"need":14,"line":"Серйозна сова з вусами. Бояться всі."},{"id":"monocle","slot":"face","icon":"🧐","name":"Монокль","price":55,"need":26,"line":"Дивлюсь на тебе з великою повагою."},{"id":"shades","slot":"face","icon":"😎","name":"Круті окуляри","price":90,"need":45,"line":"Ніч — а я в окулярах. Круто ж!"},{"id":"headphones","slot":"ears","icon":"🎧","name":"Навушники","price":25,"need":10,"line":"Слухаю музику терезів: туп-туп."}],"lazy":"chunks/c-math1_scales.js?v=39"});
+registerCourse({"id":"math1-scales","grade":1,"subject":"math","order":2,"title":"Терези порівняння","icon":"⚖️","color":"orange","desc":"Більше, менше чи рівно?","intro":["Терези не брешуть. Майже ніколи.","Що більше — те більше. Така ось філософія.","Порівнюємо! Люди це люблять."],"tips":["Рахуй спочатку, порівнюй потім. Так мудріше.","Дзьоб дивиться на більше число. Знак теж.","Знак «=» — це коли все чесно."],"items":[{"id":"glasses","slot":"face","icon":"🕶️","name":"Окуляри","price":10,"need":0,"line":"Тепер я ще розумніша. Хоч куди!"},{"id":"stargl","slot":"face","icon":"🤩","name":"Зоряні окуляри","price":18,"need":6,"line":"Бачу зірки. Не від болю — від краси."},{"id":"mustache","slot":"face","icon":"🥸","name":"Вуса","price":30,"need":14,"line":"Серйозна сова з вусами. Бояться всі."},{"id":"monocle","slot":"face","icon":"🧐","name":"Монокль","price":55,"need":26,"line":"Дивлюсь на тебе з великою повагою."},{"id":"shades","slot":"face","icon":"😎","name":"Круті окуляри","price":90,"need":45,"line":"Ніч — а я в окулярах. Круто ж!"},{"id":"headphones","slot":"ears","icon":"🎧","name":"Навушники","price":25,"need":10,"line":"Слухаю музику терезів: туп-туп."}],"lazy":"chunks/c-math1_scales.js?v=0.4.0"});
 
 /* опис: src/courses/math1_units.js → chunks/c-math1_units.js */
-registerCourse({"id":"math1-units","grade":1,"subject":"math","order":3,"title":"Країна величин","icon":"📏","color":"brand","desc":"Сантиметри, кілограми, гривні","intro":["Міряємо все, що не втекло.","Гривня до гривні — буде касочка.","Сантиметр — штука серйозна."],"tips":["У метрі — сто сантиметрів. Нічого не вигадую.","Гривня тихо рахує, а копійка — ще тихіше.","Дециметр — це десять сантиметрів. Запиши на лобі."],"items":[{"id":"bowtie","slot":"neck","icon":"🎀","name":"Метелик","price":15,"need":0,"line":"Оце я на прийомі! Подавайте горішки."},{"id":"scarf","slot":"neck","icon":"🧣","name":"Шарфик","price":20,"need":5,"line":"Тепло, як у бабусі на печі."},{"id":"tie","slot":"neck","icon":"👔","name":"Краватка","price":28,"need":12,"line":"Тепер я при посаді. При якій — не скажу."},{"id":"tape","slot":"neck","icon":"📏","name":"Метр на шиї","price":48,"need":24,"line":"Міряю все підряд. Навіть тебе."},{"id":"coins","slot":"neck","icon":"🪙","name":"Гривневе намисто","price":70,"need":36,"line":"Багата, як сова в казці!"},{"id":"medal","slot":"neck","icon":"🥇","name":"Золота медаль","price":110,"need":50,"line":"Медаль! Ну, давно пора."}],"lazy":"chunks/c-math1_units.js?v=39"});
+registerCourse({"id":"math1-units","grade":1,"subject":"math","order":3,"title":"Країна величин","icon":"📏","color":"brand","desc":"Сантиметри, кілограми, гривні","intro":["Міряємо все, що не втекло.","Гривня до гривні — буде касочка.","Сантиметр — штука серйозна."],"tips":["У метрі — сто сантиметрів. Нічого не вигадую.","Гривня тихо рахує, а копійка — ще тихіше.","Дециметр — це десять сантиметрів. Запиши на лобі."],"items":[{"id":"bowtie","slot":"neck","icon":"🎀","name":"Метелик","price":15,"need":0,"line":"Оце я на прийомі! Подавайте горішки."},{"id":"scarf","slot":"neck","icon":"🧣","name":"Шарфик","price":20,"need":5,"line":"Тепло, як у бабусі на печі."},{"id":"tie","slot":"neck","icon":"👔","name":"Краватка","price":28,"need":12,"line":"Тепер я при посаді. При якій — не скажу."},{"id":"tape","slot":"neck","icon":"📏","name":"Метр на шиї","price":48,"need":24,"line":"Міряю все підряд. Навіть тебе."},{"id":"coins","slot":"neck","icon":"🪙","name":"Гривневе намисто","price":70,"need":36,"line":"Багата, як сова в казці!"},{"id":"medal","slot":"neck","icon":"🥇","name":"Золота медаль","price":110,"need":50,"line":"Медаль! Ну, давно пора."}],"lazy":"chunks/c-math1_units.js?v=0.4.0"});
 
 /* опис: src/courses/ukrainian1/syllables.js → chunks/c-ukrainian1-syllables.js */
-registerCourse({"id":"ukrainian1-sounds","grade":1,"subject":"ukrainian","order":1,"title":"Склади й букви","icon":"🔤","color":"purple","desc":"Склади, перша буква, голосні й приголосні","intro":["Слухай слова уважно — і лічи склади!"],"tips":["Скільки голосних у слові — стільки й складів."],"subs":4,"lazy":"chunks/c-ukrainian1-syllables.js?v=39"});
+registerCourse({"id":"ukrainian1-sounds","grade":1,"subject":"ukrainian","order":1,"title":"Склади й букви","icon":"🔤","color":"purple","desc":"Склади, перша буква, голосні й приголосні","intro":["Слухай слова уважно — і лічи склади!"],"tips":["Скільки голосних у слові — стільки й складів."],"subs":4,"lazy":"chunks/c-ukrainian1-syllables.js?v=0.4.0"});
 
 /* опис: src/levels/math1_castle_21.js → chunks/c-math1_castle.js */
 extendCourse("math1-castle", {"subs":20,"items":[{"id":"pirate","slot":"head","icon":"🏴‍☠️","name":"Капітанський капелюх","price":70,"need":66,"line":"Йо-хо-хо і пляшка молока!"},{"id":"unicorn","slot":"head","icon":"🦄","name":"Ріг єдинорога","price":100,"need":84,"line":"Я єдиноріг. Не сперечайся."},{"id":"astro","slot":"head","icon":"👨‍🚀","name":"Шолом космонавта","price":150,"need":102,"line":"Космос! Уроки видно згори."}],"lazy":true});
@@ -1178,28 +1183,28 @@ function slotFit(fit) {
 /* ЗГЕНЕРОВАНО tools/split-characters.js: описи помічників; малюнок, голос і привітання — у chunks/h-*.js */
 
 /* опис: src/characters/bear.js → chunks/h-bear.js */
-registerCharacter({"id":"bear","icon":"🐻","order":4,"swatch":"#D9A15B","name":{"nom":"Ведмежатко","gen":"Ведмежатка","dat":"Ведмежатку","acc":"Ведмежатко","ins":"Ведмежатком"},"stages":[{"at":0,"id":"bear0","title":"Ведмежатко","scale":0.82},{"at":40,"id":"bear1","title":"Молодий ведмідь","scale":0.88},{"at":150,"id":"bear2","title":"Ведмідь-силач","scale":0.94,"extra":"<path d=\"M88 150 l12 -14 l12 14 l-12 14 Z\" fill=\"#FFD54F\" stroke=\"#F9A825\" stroke-width=\"3\"/>"},{"at":400,"id":"bear3","title":"Мудрий ведмідь","scale":1,"extra":"<path d=\"M88 150 l12 -14 l12 14 l-12 14 Z\" fill=\"#FFD54F\" stroke=\"#F9A825\" stroke-width=\"3\"/><circle cx=\"100\" cy=\"150\" r=\"4\" fill=\"#FFD54F\"/>"},{"at":800,"id":"bear4","title":"Ведмідь-герой","scale":1.04,"extra":"<path d=\"M80 144 l20 -20 l20 20 l-20 20 Z\" fill=\"#FFD54F\" stroke=\"#F9A825\" stroke-width=\"3\"/><circle cx=\"100\" cy=\"144\" r=\"5\" fill=\"#FFD54F\"/>"}],"lazy":"chunks/h-bear.js?v=39"});
+registerCharacter({"id":"bear","icon":"🐻","order":4,"swatch":"#D9A15B","name":{"nom":"Ведмежатко","gen":"Ведмежатка","dat":"Ведмежатку","acc":"Ведмежатко","ins":"Ведмежатком"},"stages":[{"at":0,"id":"bear0","title":"Ведмежатко","scale":0.82},{"at":40,"id":"bear1","title":"Молодий ведмідь","scale":0.88},{"at":150,"id":"bear2","title":"Ведмідь-силач","scale":0.94,"extra":"<path d=\"M88 150 l12 -14 l12 14 l-12 14 Z\" fill=\"#FFD54F\" stroke=\"#F9A825\" stroke-width=\"3\"/>"},{"at":400,"id":"bear3","title":"Мудрий ведмідь","scale":1,"extra":"<path d=\"M88 150 l12 -14 l12 14 l-12 14 Z\" fill=\"#FFD54F\" stroke=\"#F9A825\" stroke-width=\"3\"/><circle cx=\"100\" cy=\"150\" r=\"4\" fill=\"#FFD54F\"/>"},{"at":800,"id":"bear4","title":"Ведмідь-герой","scale":1.04,"extra":"<path d=\"M80 144 l20 -20 l20 20 l-20 20 Z\" fill=\"#FFD54F\" stroke=\"#F9A825\" stroke-width=\"3\"/><circle cx=\"100\" cy=\"144\" r=\"5\" fill=\"#FFD54F\"/>"}],"lazy":"chunks/h-bear.js?v=0.4.0"});
 
 /* опис: src/characters/cat.js → chunks/h-cat.js */
-registerCharacter({"id":"cat","icon":"🐱","order":3,"swatch":"#9AA7B8","name":{"nom":"Кошеня","gen":"Кошеняти","dat":"Кошеняті","acc":"Кошеня","ins":"Кошеням"},"stages":[{"at":0,"id":"cat0","title":"Кошеня","scale":0.82},{"at":40,"id":"cat1","title":"Котик-вусань","scale":0.88},{"at":150,"id":"cat2","title":"Кіт-шукач","scale":0.94,"extra":"<path d=\"M88 150 l12 -14 l12 14 l-12 14 Z\" fill=\"#F4A6B7\" stroke=\"#C2185B\" stroke-width=\"3\"/>"},{"at":400,"id":"cat3","title":"Кіт-мудрець","scale":1,"extra":"<path d=\"M88 150 l12 -14 l12 14 l-12 14 Z\" fill=\"#F4A6B7\" stroke=\"#C2185B\" stroke-width=\"3\"/><circle cx=\"100\" cy=\"150\" r=\"4\" fill=\"#FFD54F\"/>"},{"at":800,"id":"cat4","title":"Кіт-легенда","scale":1.04,"extra":"<path d=\"M80 144 l20 -20 l20 20 l-20 20 Z\" fill=\"#F4A6B7\" stroke=\"#C2185B\" stroke-width=\"3\"/><circle cx=\"100\" cy=\"144\" r=\"5\" fill=\"#FFD54F\"/>"}],"lazy":"chunks/h-cat.js?v=39"});
+registerCharacter({"id":"cat","icon":"🐱","order":3,"swatch":"#9AA7B8","name":{"nom":"Кошеня","gen":"Кошеняти","dat":"Кошеняті","acc":"Кошеня","ins":"Кошеням"},"stages":[{"at":0,"id":"cat0","title":"Кошеня","scale":0.82},{"at":40,"id":"cat1","title":"Котик-вусань","scale":0.88},{"at":150,"id":"cat2","title":"Кіт-шукач","scale":0.94,"extra":"<path d=\"M88 150 l12 -14 l12 14 l-12 14 Z\" fill=\"#F4A6B7\" stroke=\"#C2185B\" stroke-width=\"3\"/>"},{"at":400,"id":"cat3","title":"Кіт-мудрець","scale":1,"extra":"<path d=\"M88 150 l12 -14 l12 14 l-12 14 Z\" fill=\"#F4A6B7\" stroke=\"#C2185B\" stroke-width=\"3\"/><circle cx=\"100\" cy=\"150\" r=\"4\" fill=\"#FFD54F\"/>"},{"at":800,"id":"cat4","title":"Кіт-легенда","scale":1.04,"extra":"<path d=\"M80 144 l20 -20 l20 20 l-20 20 Z\" fill=\"#F4A6B7\" stroke=\"#C2185B\" stroke-width=\"3\"/><circle cx=\"100\" cy=\"144\" r=\"5\" fill=\"#FFD54F\"/>"}],"lazy":"chunks/h-cat.js?v=0.4.0"});
 
 /* опис: src/characters/dragon.js → chunks/h-dragon.js */
-registerCharacter({"id":"dragon","icon":"🐉","order":7,"swatch":"#8E6BEA","name":{"nom":"Дракончик","gen":"Дракончика","dat":"Дракончику","acc":"Дракончика","ins":"Дракончиком"},"stages":[{"at":0,"id":"dragon0","title":"Дракончик","scale":0.82},{"at":40,"id":"dragon1","title":"Молодий дракон","scale":0.88},{"at":150,"id":"dragon2","title":"Дракон-лицар","scale":0.94,"extra":"<path d=\"M88 150 l12 -14 l12 14 l-12 14 Z\" fill=\"#FF8A65\" stroke=\"#D84315\" stroke-width=\"3\"/>"},{"at":400,"id":"dragon3","title":"Мудрий дракон","scale":1,"extra":"<path d=\"M88 150 l12 -14 l12 14 l-12 14 Z\" fill=\"#FF8A65\" stroke=\"#D84315\" stroke-width=\"3\"/><circle cx=\"100\" cy=\"150\" r=\"4\" fill=\"#FFD54F\"/>"},{"at":800,"id":"dragon4","title":"Дракон-легенда","scale":1.04,"extra":"<path d=\"M80 144 l20 -20 l20 20 l-20 20 Z\" fill=\"#FF8A65\" stroke=\"#D84315\" stroke-width=\"3\"/><circle cx=\"100\" cy=\"144\" r=\"5\" fill=\"#FFD54F\"/>"}],"lazy":"chunks/h-dragon.js?v=39"});
+registerCharacter({"id":"dragon","icon":"🐉","order":7,"swatch":"#8E6BEA","name":{"nom":"Дракончик","gen":"Дракончика","dat":"Дракончику","acc":"Дракончика","ins":"Дракончиком"},"stages":[{"at":0,"id":"dragon0","title":"Дракончик","scale":0.82},{"at":40,"id":"dragon1","title":"Молодий дракон","scale":0.88},{"at":150,"id":"dragon2","title":"Дракон-лицар","scale":0.94,"extra":"<path d=\"M88 150 l12 -14 l12 14 l-12 14 Z\" fill=\"#FF8A65\" stroke=\"#D84315\" stroke-width=\"3\"/>"},{"at":400,"id":"dragon3","title":"Мудрий дракон","scale":1,"extra":"<path d=\"M88 150 l12 -14 l12 14 l-12 14 Z\" fill=\"#FF8A65\" stroke=\"#D84315\" stroke-width=\"3\"/><circle cx=\"100\" cy=\"150\" r=\"4\" fill=\"#FFD54F\"/>"},{"at":800,"id":"dragon4","title":"Дракон-легенда","scale":1.04,"extra":"<path d=\"M80 144 l20 -20 l20 20 l-20 20 Z\" fill=\"#FF8A65\" stroke=\"#D84315\" stroke-width=\"3\"/><circle cx=\"100\" cy=\"144\" r=\"5\" fill=\"#FFD54F\"/>"}],"lazy":"chunks/h-dragon.js?v=0.4.0"});
 
 /* опис: src/characters/fox.js → chunks/h-fox.js */
-registerCharacter({"id":"fox","icon":"🦊","order":2,"swatch":"#F08A3C","name":{"nom":"Лисеня","gen":"Лисеняти","dat":"Лисеняті","acc":"Лисеня","ins":"Лисеням"},"stages":[{"at":0,"id":"cub","title":"Лисеня","scale":0.82},{"at":40,"id":"young","title":"Молодий лис","scale":0.88},{"at":150,"id":"clever","title":"Хитрий лис","scale":0.94,"extra":"<path d=\"M88 150 l12 -14 l12 14 l-12 14 Z\" fill=\"#80CBC4\" stroke=\"#00897B\" stroke-width=\"3\"/>"},{"at":400,"id":"master","title":"Лис-мандрівник","scale":1,"extra":"<path d=\"M88 150 l12 -14 l12 14 l-12 14 Z\" fill=\"#80CBC4\" stroke=\"#00897B\" stroke-width=\"3\"/><circle cx=\"100\" cy=\"150\" r=\"4\" fill=\"#FFD54F\"/>"},{"at":800,"id":"legend","title":"Лис-легенда","scale":1.04,"extra":"<path d=\"M80 144 l20 -20 l20 20 l-20 20 Z\" fill=\"#80CBC4\" stroke=\"#00897B\" stroke-width=\"3\"/><circle cx=\"100\" cy=\"144\" r=\"5\" fill=\"#FFD54F\"/>"}],"lazy":"chunks/h-fox.js?v=39"});
+registerCharacter({"id":"fox","icon":"🦊","order":2,"swatch":"#F08A3C","name":{"nom":"Лисеня","gen":"Лисеняти","dat":"Лисеняті","acc":"Лисеня","ins":"Лисеням"},"stages":[{"at":0,"id":"cub","title":"Лисеня","scale":0.82},{"at":40,"id":"young","title":"Молодий лис","scale":0.88},{"at":150,"id":"clever","title":"Хитрий лис","scale":0.94,"extra":"<path d=\"M88 150 l12 -14 l12 14 l-12 14 Z\" fill=\"#80CBC4\" stroke=\"#00897B\" stroke-width=\"3\"/>"},{"at":400,"id":"master","title":"Лис-мандрівник","scale":1,"extra":"<path d=\"M88 150 l12 -14 l12 14 l-12 14 Z\" fill=\"#80CBC4\" stroke=\"#00897B\" stroke-width=\"3\"/><circle cx=\"100\" cy=\"150\" r=\"4\" fill=\"#FFD54F\"/>"},{"at":800,"id":"legend","title":"Лис-легенда","scale":1.04,"extra":"<path d=\"M80 144 l20 -20 l20 20 l-20 20 Z\" fill=\"#80CBC4\" stroke=\"#00897B\" stroke-width=\"3\"/><circle cx=\"100\" cy=\"144\" r=\"5\" fill=\"#FFD54F\"/>"}],"lazy":"chunks/h-fox.js?v=0.4.0"});
 
 /* опис: src/characters/frog.js → chunks/h-frog.js */
-registerCharacter({"id":"frog","icon":"🐸","order":6,"swatch":"#6BBF59","name":{"nom":"Жабеня","gen":"Жабеняти","dat":"Жабеняті","acc":"Жабеня","ins":"Жабеням"},"stages":[{"at":0,"id":"frog0","title":"Жабеня","scale":0.82},{"at":40,"id":"frog1","title":"Юна жаба","scale":0.88},{"at":150,"id":"frog2","title":"Жаба-мандрівниця","scale":0.94,"extra":"<path d=\"M88 150 l12 -14 l12 14 l-12 14 Z\" fill=\"#FFF176\" stroke=\"#F9A825\" stroke-width=\"3\"/>"},{"at":400,"id":"frog3","title":"Мудра жаба","scale":1,"extra":"<path d=\"M88 150 l12 -14 l12 14 l-12 14 Z\" fill=\"#FFF176\" stroke=\"#F9A825\" stroke-width=\"3\"/><circle cx=\"100\" cy=\"150\" r=\"4\" fill=\"#FFD54F\"/>"},{"at":800,"id":"frog4","title":"Королівна жаб","scale":1.04,"extra":"<path d=\"M80 144 l20 -20 l20 20 l-20 20 Z\" fill=\"#FFF176\" stroke=\"#F9A825\" stroke-width=\"3\"/><circle cx=\"100\" cy=\"144\" r=\"5\" fill=\"#FFD54F\"/>"}],"lazy":"chunks/h-frog.js?v=39"});
+registerCharacter({"id":"frog","icon":"🐸","order":6,"swatch":"#6BBF59","name":{"nom":"Жабеня","gen":"Жабеняти","dat":"Жабеняті","acc":"Жабеня","ins":"Жабеням"},"stages":[{"at":0,"id":"frog0","title":"Жабеня","scale":0.82},{"at":40,"id":"frog1","title":"Юна жаба","scale":0.88},{"at":150,"id":"frog2","title":"Жаба-мандрівниця","scale":0.94,"extra":"<path d=\"M88 150 l12 -14 l12 14 l-12 14 Z\" fill=\"#FFF176\" stroke=\"#F9A825\" stroke-width=\"3\"/>"},{"at":400,"id":"frog3","title":"Мудра жаба","scale":1,"extra":"<path d=\"M88 150 l12 -14 l12 14 l-12 14 Z\" fill=\"#FFF176\" stroke=\"#F9A825\" stroke-width=\"3\"/><circle cx=\"100\" cy=\"150\" r=\"4\" fill=\"#FFD54F\"/>"},{"at":800,"id":"frog4","title":"Королівна жаб","scale":1.04,"extra":"<path d=\"M80 144 l20 -20 l20 20 l-20 20 Z\" fill=\"#FFF176\" stroke=\"#F9A825\" stroke-width=\"3\"/><circle cx=\"100\" cy=\"144\" r=\"5\" fill=\"#FFD54F\"/>"}],"lazy":"chunks/h-frog.js?v=0.4.0"});
 
 /* опис: src/characters/owl.js → chunks/h-owl.js */
-registerCharacter({"id":"owl","icon":"🦉","order":1,"swatch":"#A86F45","name":{"nom":"Сова","gen":"Сови","dat":"Сові","acc":"Сову","ins":"Совою"},"stages":[{"at":0,"id":"owlet","title":"Совеня","scale":0.82},{"at":40,"id":"young","title":"Молода сова","scale":0.88},{"at":150,"id":"student","title":"Сова-студентка","scale":0.94,"extra":"<path d=\"M88 150 l12 -14 l12 14 l-12 14 Z\" fill=\"#FFD54F\" stroke=\"#F9A825\" stroke-width=\"3\"/>"},{"at":400,"id":"wise","title":"Мудра Сова","scale":1,"extra":"<path d=\"M88 150 l12 -14 l12 14 l-12 14 Z\" fill=\"#FFD54F\" stroke=\"#F9A825\" stroke-width=\"3\"/><circle cx=\"100\" cy=\"150\" r=\"4\" fill=\"#E53935\"/>"},{"at":800,"id":"prof","title":"Сова-професорка","scale":1.04,"extra":"<path d=\"M80 144 l20 -20 l20 20 l-20 20 Z\" fill=\"#FFD54F\" stroke=\"#F9A825\" stroke-width=\"3\"/><circle cx=\"100\" cy=\"144\" r=\"5\" fill=\"#E53935\"/>"}],"lazy":"chunks/h-owl.js?v=39"});
+registerCharacter({"id":"owl","icon":"🦉","order":1,"swatch":"#A86F45","name":{"nom":"Сова","gen":"Сови","dat":"Сові","acc":"Сову","ins":"Совою"},"stages":[{"at":0,"id":"owlet","title":"Совеня","scale":0.82},{"at":40,"id":"young","title":"Молода сова","scale":0.88},{"at":150,"id":"student","title":"Сова-студентка","scale":0.94,"extra":"<path d=\"M88 150 l12 -14 l12 14 l-12 14 Z\" fill=\"#FFD54F\" stroke=\"#F9A825\" stroke-width=\"3\"/>"},{"at":400,"id":"wise","title":"Мудра Сова","scale":1,"extra":"<path d=\"M88 150 l12 -14 l12 14 l-12 14 Z\" fill=\"#FFD54F\" stroke=\"#F9A825\" stroke-width=\"3\"/><circle cx=\"100\" cy=\"150\" r=\"4\" fill=\"#E53935\"/>"},{"at":800,"id":"prof","title":"Сова-професорка","scale":1.04,"extra":"<path d=\"M80 144 l20 -20 l20 20 l-20 20 Z\" fill=\"#FFD54F\" stroke=\"#F9A825\" stroke-width=\"3\"/><circle cx=\"100\" cy=\"144\" r=\"5\" fill=\"#E53935\"/>"}],"lazy":"chunks/h-owl.js?v=0.4.0"});
 
 /* опис: src/characters/panda.js → chunks/h-panda.js */
-registerCharacter({"id":"panda","icon":"🐼","order":5,"swatch":"#55606e","name":{"nom":"Панда","gen":"Панди","dat":"Панді","acc":"Панду","ins":"Пандою"},"stages":[{"at":0,"id":"panda0","title":"Пандочка","scale":0.82},{"at":40,"id":"panda1","title":"Молода панда","scale":0.88},{"at":150,"id":"panda2","title":"Панда-майстер","scale":0.94,"extra":"<path d=\"M88 150 l12 -14 l12 14 l-12 14 Z\" fill=\"#A5D6A7\" stroke=\"#388E3C\" stroke-width=\"3\"/>"},{"at":400,"id":"panda3","title":"Панда-мудрець","scale":1,"extra":"<path d=\"M88 150 l12 -14 l12 14 l-12 14 Z\" fill=\"#A5D6A7\" stroke=\"#388E3C\" stroke-width=\"3\"/><circle cx=\"100\" cy=\"150\" r=\"4\" fill=\"#FFD54F\"/>"},{"at":800,"id":"panda4","title":"Панда-легенда","scale":1.04,"extra":"<path d=\"M80 144 l20 -20 l20 20 l-20 20 Z\" fill=\"#A5D6A7\" stroke=\"#388E3C\" stroke-width=\"3\"/><circle cx=\"100\" cy=\"144\" r=\"5\" fill=\"#FFD54F\"/>"}],"lazy":"chunks/h-panda.js?v=39"});
+registerCharacter({"id":"panda","icon":"🐼","order":5,"swatch":"#55606e","name":{"nom":"Панда","gen":"Панди","dat":"Панді","acc":"Панду","ins":"Пандою"},"stages":[{"at":0,"id":"panda0","title":"Пандочка","scale":0.82},{"at":40,"id":"panda1","title":"Молода панда","scale":0.88},{"at":150,"id":"panda2","title":"Панда-майстер","scale":0.94,"extra":"<path d=\"M88 150 l12 -14 l12 14 l-12 14 Z\" fill=\"#A5D6A7\" stroke=\"#388E3C\" stroke-width=\"3\"/>"},{"at":400,"id":"panda3","title":"Панда-мудрець","scale":1,"extra":"<path d=\"M88 150 l12 -14 l12 14 l-12 14 Z\" fill=\"#A5D6A7\" stroke=\"#388E3C\" stroke-width=\"3\"/><circle cx=\"100\" cy=\"150\" r=\"4\" fill=\"#FFD54F\"/>"},{"at":800,"id":"panda4","title":"Панда-легенда","scale":1.04,"extra":"<path d=\"M80 144 l20 -20 l20 20 l-20 20 Z\" fill=\"#A5D6A7\" stroke=\"#388E3C\" stroke-width=\"3\"/><circle cx=\"100\" cy=\"144\" r=\"5\" fill=\"#FFD54F\"/>"}],"lazy":"chunks/h-panda.js?v=0.4.0"});
 
 /* опис: src/characters/robot.js → chunks/h-robot.js */
-registerCharacter({"id":"robot","icon":"🤖","order":8,"swatch":"#90A4AE","name":{"nom":"Робот","gen":"Робота","dat":"Роботу","acc":"Робота","ins":"Роботом"},"stages":[{"at":0,"id":"robot0","title":"Робо-малюк","scale":0.82},{"at":40,"id":"robot1","title":"Робот-помічник","scale":0.88},{"at":150,"id":"robot2","title":"Робот-інженер","scale":0.94,"extra":"<path d=\"M88 150 l12 -14 l12 14 l-12 14 Z\" fill=\"#4FC3F7\" stroke=\"#0277BD\" stroke-width=\"3\"/>"},{"at":400,"id":"robot3","title":"Робот-майстер","scale":1,"extra":"<path d=\"M88 150 l12 -14 l12 14 l-12 14 Z\" fill=\"#4FC3F7\" stroke=\"#0277BD\" stroke-width=\"3\"/><circle cx=\"100\" cy=\"150\" r=\"4\" fill=\"#FFD54F\"/>"},{"at":800,"id":"robot4","title":"Суперробот","scale":1.04,"extra":"<path d=\"M80 144 l20 -20 l20 20 l-20 20 Z\" fill=\"#4FC3F7\" stroke=\"#0277BD\" stroke-width=\"3\"/><circle cx=\"100\" cy=\"144\" r=\"5\" fill=\"#FFD54F\"/>"}],"lazy":"chunks/h-robot.js?v=39"});
+registerCharacter({"id":"robot","icon":"🤖","order":8,"swatch":"#90A4AE","name":{"nom":"Робот","gen":"Робота","dat":"Роботу","acc":"Робота","ins":"Роботом"},"stages":[{"at":0,"id":"robot0","title":"Робо-малюк","scale":0.82},{"at":40,"id":"robot1","title":"Робот-помічник","scale":0.88},{"at":150,"id":"robot2","title":"Робот-інженер","scale":0.94,"extra":"<path d=\"M88 150 l12 -14 l12 14 l-12 14 Z\" fill=\"#4FC3F7\" stroke=\"#0277BD\" stroke-width=\"3\"/>"},{"at":400,"id":"robot3","title":"Робот-майстер","scale":1,"extra":"<path d=\"M88 150 l12 -14 l12 14 l-12 14 Z\" fill=\"#4FC3F7\" stroke=\"#0277BD\" stroke-width=\"3\"/><circle cx=\"100\" cy=\"150\" r=\"4\" fill=\"#FFD54F\"/>"},{"at":800,"id":"robot4","title":"Суперробот","scale":1.04,"extra":"<path d=\"M80 144 l20 -20 l20 20 l-20 20 Z\" fill=\"#4FC3F7\" stroke=\"#0277BD\" stroke-width=\"3\"/><circle cx=\"100\" cy=\"144\" r=\"5\" fill=\"#FFD54F\"/>"}],"lazy":"chunks/h-robot.js?v=0.4.0"});
 
 /* ==========================================================
    ДОСЯГНЕННЯ (значки). S = playerStats():
@@ -1394,17 +1399,22 @@ provideArt('wizard', `<path d="M64 50 Q92 20 96 -16 Q122 12 138 50 Z" fill="#394
   });
 })();
 
-/* ЕФЕКТИ «ПРИВЕРНУТИ УВАГУ». Кожен — окремий виклик registerAttention; додати новий = дописати сюди або створити файл поруч.
-   Анімації — у style.css (.fx-*). При «зменшеному русі» ядро показує лише репліку, без ефектів. */
+/* ЕФЕКТИ «ПРИВЕРНУТИ УВАГУ» (2-га сходинка). Кожен — окремий виклик registerAttention(id, run, [коментарі]).
+   Новий ефект = ще один виклик тут або новий файл у src/attention/; анімації — у style.css (.fx-*).
+   При «зменшеному русі» ядро показує лише коментар, без ефекту. */
 (() => {
   const flag = (el, cls, ms) => { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); setTimeout(() => el.classList.remove(cls), ms); };
+  const overlay = (cls, html, ms, c) => { const e = document.createElement('div'); e.className = cls; if (html) e.innerHTML = html; c.fx.appendChild(e); setTimeout(() => e.remove(), ms); return e; };
 
-  registerAttention('shake', () => flag($('app'), 'fx-shake', 800));            // екран трясеться
-  registerAttention('tilt', () => flag($('app'), 'fx-tilt', 1300));             // екран хилиться й вертається
-  registerAttention('jelly', () => flag($('app'), 'fx-jelly', 1000));           // кнопки «желейно» підстрибують
-  registerAttention('spin', () => document.querySelectorAll('svg.char').forEach((s) => flag(s, 'fx-spin', 900)));   // помічники крутяться
-
-  registerAttention('rain', (c) => {                                            // дощ із значків помічника
+  registerAttention('shake', () => flag($('app'), 'fx-shake', 800), [
+    'Земле-трус! Це не я — це твої кліки!', 'Ой, все затрусилось! Навіть кнопки перелякались.', 'Бр-р-р! Так {nom} теж уміє трясти.']);
+  registerAttention('tilt', () => flag($('app'), 'fx-tilt', 1300), [
+    'Ой, екран похилився! Тримай його рівненько.', 'Це від швидких кліків усе перекосилось!', 'Крен на лівий борт! Вирівнюємось?']);
+  registerAttention('jelly', () => flag($('app'), 'fx-jelly', 1000), [
+    'Кнопки стали желейні! Вони так тремтять від твоїх кліків.', 'Бульк-бульк! Усе розм’якло, як желе.', 'Желейні кнопки просять не тиснути так швидко.']);
+  registerAttention('spin', () => document.querySelectorAll('svg.char').forEach((s) => flag(s, 'fx-spin', 900)), [
+    'Ой, у мене закрутилась голова!', 'Вихор від твоїх кліків закрутив мене!', 'Крутимось-вертимось! Але зараз — повільніше, добре?']);
+  registerAttention('rain', (c) => {
     for (let i = 0; i < 16; i++) {
       const e = document.createElement('span');
       e.className = 'fx-fall';
@@ -1415,23 +1425,15 @@ provideArt('wizard', `<path d="M64 50 Q92 20 96 -16 Q122 12 138 50 Z" fill="#394
       c.fx.appendChild(e);
       setTimeout(() => e.remove(), 2600);
     }
-  });
-
-  registerAttention('peek', (c) => {                                            // помічник «визирає» на пів екрана
-    const e = document.createElement('div');
-    e.className = 'fx-peek';
-    e.textContent = c.icon;
-    c.fx.appendChild(e);
-    setTimeout(() => e.remove(), 1600);
-  });
-
-  registerAttention('sleep', (c) => {                                           // екран «засинає»: затемнення й 💤
-    const e = document.createElement('div');
-    e.className = 'fx-sleep';
-    e.innerHTML = '<span>💤</span><span>💤</span><span>💤</span>';
-    c.fx.appendChild(e);
-    setTimeout(() => e.remove(), 1800);
-  });
+  }, ['Дощ із помічників! Кліки накликали хмару.', 'Злива! Бачиш, що від швидких кліків буває?', 'Парасольку б нам. Або повільніші кліки.']);
+  registerAttention('peek', (c) => overlay('fx-peek', c.icon, 1600, c), [
+    'Ку-ку! Це я зазираю, чи ти ще тут.', 'Гей! Я тут! Подивись на мене, а не на кнопки.', 'Визираю: хто це так стукає по екрану?']);
+  registerAttention('sleep', (c) => overlay('fx-sleep', '<span>💤</span><span>💤</span><span>💤</span>', 1800, c), [
+    'Екран заснув від втоми. Тихо-тихо...', 'Зззз... Навіть екран хоче перепочити.', 'Світло вимкнено! Прокидаємось — і граємо повільніше.']);
+  registerAttention('wave', () => flag($('app'), 'fx-wave', 1800), [
+    'Ой, екран попливсь, наче в мультику!', 'Це кліки так розхитали картинку. Ху-у-уп!', 'Все попливло! Хапайся за завдання.']);
+  registerAttention('crack', (c) => overlay('fx-crack', '<svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M52 0 L47 22 L58 40 L44 58 L55 78 L48 100 M47 22 L26 30 L12 52 M58 40 L80 34 L100 46 M44 58 L22 72 L8 100 M55 78 L76 84 L90 100 M26 30 L18 8" fill="none" stroke="#fff" stroke-width=".9" stroke-linejoin="round"/><path d="M52 0 L47 22 L58 40 L44 58 L55 78 L48 100" fill="none" stroke="#9fd4ff" stroke-width=".35"/></svg>', 1900, c), [
+    'Ой! Екран тріснув! (Жартую. Майже.)', 'Трісь! Це від швидких кліків... не бійся, то жарт.', 'Тр-р-р-ііісь! Добре, що це лише малюнок.']);
 })();
 
 /* Жарти та факти. ПОРЯДОК НЕ МІНЯТИ і нічого не видаляти: у збереженні лежать номери побачених.
@@ -1508,6 +1510,33 @@ registerGreetings('calm2', [
   'Я так не граю! А от завдання — граю залюбки.',
   'Давай змагатись: хто швидше правильно відповість, а не клікне?',
   'Хвилинка тиші, а потім — рекорд зірочок!'
+]);
+
+/* 3-тя сходинка: помічник просить розв'язати одне з щойно пройдених завдань */
+registerGreetings('calm3', [
+  'Допоможи, будь ласка! Розв’яжи оце завдання — воно тобі вже знайоме.',
+  'Це завдання мене спантеличило. Допоможеш?',
+  'Давай разом пригадаємо? Ось завдання, яке тобі вже знайоме.',
+  'Сильні пальці — сильна голова! Покажи, як ти це вмієш.'
+]);
+/* 4-та сходинка: жартівлива вікторина з різних уроків */
+registerGreetings('calm4', [
+  'Оголошується вікторина! Тільки питання — зате з усіх куточків гри!',
+  'Без кнопок-барабанів: ось кілька питань із різних уроків. Готовий?',
+  'Допитлива хвилинка! Питання летять зі всіх уроків одразу.',
+  'Ну що ж, серйозні питання тобі. Але жартівливо!'
+]);
+registerGreetings('calmQ', [
+  'Оце так! Наступне питання вже стукає в двері.',
+  'Дуже добре! Тепер уроки перемішались ще більше.',
+  'Пальці працюють, голова теж. Мені подобається!',
+  'Хоп! Ще одне — і ми майже в фіналі.',
+  'Красиво! Далі!'
+]);
+registerGreetings('calmEnd', [
+  'Вікторину пройдено! Тепер кліки знову можна на швидкість — але з думкою.',
+  'Браво! Енергії стало більше, а кнопки — спокійніші.',
+  'Ось це справжня сила! А тепер — гра.'
 ]);
 
 /* ==========================================================
@@ -1815,7 +1844,7 @@ registerGreetings('calm2', [
   ]);
 })();
 
-const MODULE_SRC = { social: 'chunks/m-social.js?v=39', bonus: 'chunks/m-bonus.js?v=39' };
+const MODULE_SRC = { social: 'chunks/m-social.js?v=0.4.0', bonus: 'chunks/m-bonus.js?v=0.4.0' };
 
 /* ==========================================================
    МОДУЛІ, ЩО ВАНТАЖАТЬСЯ ПРИ ПЕРШОМУ ВІДКРИТТІ.
@@ -2211,17 +2240,20 @@ function openProgress() { SFX.click(); $('progress-msg').textContent = ''; $('pr
 function initProgressUI() {
   $('btn-win-save').addEventListener('click', openProgress);
   /* Примусове оновлення: прибирає кеш гри (прогрес НЕ чіпає) і перезавантажує сторінку */
-  $('btn-refresh').addEventListener('click', async () => {
-    SFX.click();
-    try {
-      if (navigator.serviceWorker) (await navigator.serviceWorker.getRegistrations()).forEach((r) => r.unregister());
-      if (window.caches) (await caches.keys()).forEach((k) => caches.delete(k));
-    } catch (e) { /* без кешу теж працює */ }
-    setTimeout(() => location.reload(), 300);
-  });
+  $('btn-refresh').addEventListener('click', forceUpdate);
   $('btn-export').addEventListener('click', () => { SFX.click(); exportProgress(); });
   $('btn-import').addEventListener('click', () => { SFX.click(); $('file-import').click(); });
   $('file-import').addEventListener('change', (e) => { importProgress(e.target.files[0]); e.target.value = ''; });
+}
+
+/* Примусове оновлення: прибирає кеш гри (прогрес НЕ чіпає) і перезавантажує сторінку. Кнопки: «Мій прогрес» і меню «Гравець» */
+async function forceUpdate() {
+  SFX.click();
+  try {
+    if (navigator.serviceWorker) (await navigator.serviceWorker.getRegistrations()).forEach((r) => r.unregister());
+    if (window.caches) (await caches.keys()).forEach((k) => caches.delete(k));
+  } catch (e) { /* без кешу теж працює */ }
+  setTimeout(() => location.reload(), 300);
 }
 
 /* ==========================================================
@@ -2331,9 +2363,9 @@ function playTaskAudio(url) {
 }
 
 /* малює картинку й кнопку звуку для завдання t у #task-media */
-function renderTaskMedia(t) {
+function renderTaskMedia(t, target) {
   stopTaskAudio();
-  const box = $('task-media');
+  const box = target || $('task-media');
   box.innerHTML = '';
   if (t.image) {
     const img = mediaImg(t.image, t.imageAlt);
@@ -2497,12 +2529,15 @@ function flyStar(fromEl, n, icon) {
 
 
 /* ==========================================================
-   «БАЛУВАННЯ»: коли дитина швидко й безладно клацає, помічник жартома привертає увагу:
-   репліка у спливаючій «хмарці» + випадковий ефект (src/attention/effects.js): тряска, нахил, желе, дощ, виглядання…
-   Поріг: ≥ CLICKS клацань за WINDOW мс. Після спрацювання — пауза PAUSE мс. Другий раз за хвилину — сильніше (2 ефекти).
-   Поля вводу не рахуються (дитина друкує відповідь).
+   «БАЛУВАННЯ»: коли дитина швидко й безладно клацає, помічник реагує СХОДИНКАМИ (кожне нове спрацювання — вищий рівень):
+     1) велика репліка в стилі головної сторінки (жартома, без докорів);
+     2) ефект на екрані (тряска, хиткий екран, тріснуте скло…) + коментар САМЕ до цього ефекту — src/attention/effects.js;
+     3) просить розв'язати одне з щойно пройдених завдань (core/attention_quiz.js);
+     4) жартівлива вікторина: лише питання з різних уроків, зокрема й майбутніх (core/attention_quiz.js).
+   Поріг: ≥ CLICKS клацань за WINDOW мс (≈3,5 клацання/с протягом майже 3 с). Пауза між спрацюваннями — PAUSE.
+   Якщо 10 хвилин спокою — рівень скидається. Поля вводу й вікно вікторини не рахуються.
    ========================================================== */
-const ATT = { CLICKS: 9, WINDOW: 2500, PAUSE: 14000, REPEAT: 60000, stamps: [], lastRun: 0, lastFx: '', bag: [] };
+const ATT = { CLICKS: 10, WINDOW: 2875, PAUSE: 14000, FORGET: 600000, stamps: [], lastRun: 0, level: 0, lastFx: '', bag: [], busy: false, recent: [] };
 
 function attentionLayer() {
   let l = document.getElementById('fx-layer');
@@ -2517,7 +2552,15 @@ function pickAttention(skip) {
   return id;
 }
 
-function showCalmBubble(text, icon) {
+/* репліка з груп привітань; свої репліки помічника (група <група>_<id>) показуються вдвічі частіше */
+function calmLine(group, fallback) {
+  const own = GREETINGS[group + '_' + (CHAR.id || '')] || [];
+  const pool = (GREETINGS[group] || []).concat(own, own);
+  return pool.length ? cn(pick(pool)) : fallback;
+}
+const calmIcon = () => (CHAR.def ? CHAR.def.icon : '🦉');
+
+function showCalmBubble(text, big) {
   let b = document.getElementById('calm-pop');
   if (!b) {
     b = document.createElement('div');
@@ -2526,39 +2569,55 @@ function showCalmBubble(text, icon) {
     b.addEventListener('click', () => { b.classList.remove('show'); });
     document.body.appendChild(b);
   }
+  b.className = big ? 'big' : '';
   b.innerHTML = '';
-  const i = document.createElement('span'); i.className = 'calm-ico'; i.textContent = icon;
+  const i = document.createElement('span'); i.className = 'calm-ico'; i.textContent = calmIcon();
   const t = document.createElement('span'); t.className = 'calm-txt'; t.textContent = text;
   b.append(i, t);
-  b.classList.remove('show'); void b.offsetWidth; b.classList.add('show');
+  void b.offsetWidth; b.classList.add('show');
   clearTimeout(showCalmBubble.t);
-  showCalmBubble.t = setTimeout(() => b.classList.remove('show'), 5000);
+  showCalmBubble.t = setTimeout(() => b.classList.remove('show'), big ? 7000 : 5000);
+}
+
+/* сходинка 1 */
+function attStepWords() {
+  showCalmBubble(calmLine('calm', 'Ой! Давай трохи повільніше?'), true);
+  SFX.boing();
+}
+
+/* сходинка 2 */
+function attStepEffect() {
+  const id = pickAttention(ATT.lastFx);
+  ATT.lastFx = id;
+  const lines = ATTENTION_LINES[id] || [];
+  showCalmBubble(lines.length ? cn(pick(lines)) : calmLine('calm2', 'Ой!'), true);
+  SFX.boing();
+  if (!reduceMotion() && ATTENTION[id]) ATTENTION[id]({ icon: calmIcon(), fx: attentionLayer() });
 }
 
 function playfulAttention() {
   const now = Date.now();
-  const again = now - ATT.lastRun < ATT.REPEAT;
-  const level = again ? 2 : 1;
+  if (now - ATT.lastRun > ATT.FORGET) ATT.level = 0;
   ATT.lastRun = now;
-  const icon = CHAR.def ? CHAR.def.icon : '🦉';
-  const own = GREETINGS['calm_' + (CHAR.id || '')] || [];
-  const pool = (level === 2 ? GREETINGS.calm2 || [] : []).concat(GREETINGS.calm || [], own, own);   // свої репліки — вдвічі частіше
-  const text = pool.length ? cn(pick(pool)) : 'Ой! Давай трохи повільніше?';
-  showCalmBubble(text, icon);
-  SFX.boing();
-  if (reduceMotion()) return;
-  const ctx = { level, icon, fx: attentionLayer() };
-  const first = pickAttention(ATT.lastFx);
-  ATT.lastFx = first;
-  if (ATTENTION[first]) ATTENTION[first](ctx);
-  if (level === 2) { const second = pickAttention(first); if (second !== first && ATTENTION[second]) setTimeout(() => ATTENTION[second](ctx), 350); }
-  Hooks.emit('attention:shown', { level });
+  ATT.level = Math.min(ATT.level + 1, 4);
+  Hooks.emit('attention:shown', { level: ATT.level });
+  if (ATT.level === 1) attStepWords();
+  else if (ATT.level === 2) attStepEffect();
+  else if (ATT.level === 3) attStepRetry();
+  else attStepQuiz();
 }
 
 function initAttention() {
+  /* останні розв'язані завдання — для сходинки 3 */
+  Hooks.on('task:done', (d) => {
+    if (!d || !d.task) return;
+    ATT.recent.push({ course: d.course, sub: d.sub, task: Object.assign({}, d.task) });
+    if (ATT.recent.length > 6) ATT.recent.shift();
+  });
   document.addEventListener('pointerdown', (e) => {
+    if (ATT.busy) return;
     const t = e.target;
-    if (t && t.closest && t.closest('input, textarea, #calm-pop')) return;
+    if (t && t.closest && t.closest('input, textarea, #calm-pop, #calm-quiz')) return;
     const now = Date.now();
     ATT.stamps.push(now);
     while (ATT.stamps.length && now - ATT.stamps[0] > ATT.WINDOW) ATT.stamps.shift();
@@ -2567,6 +2626,106 @@ function initAttention() {
       playfulAttention();
     }
   }, true);
+}
+
+/* ==========================================================
+   СХОДИНКИ 3 І 4 «БАЛУВАННЯ»: вікно з завданнями поверх гри (без впливу на зірки, історію й прогрес).
+     • attStepRetry — одне з останніх завдань, які дитина вже розв'язала;
+     • attStepQuiz  — 5 питань із РІЗНИХ розділів. Розділи беруться з реєстру (COURSES) у момент виклику, тож нові уроки
+       потрапляють у вікторину самі; код розділу підвантажується на вимогу (loadCourse). Спершу розділи, де дитина вже грала.
+   Завдання малюються тим самим типом, що й у грі (registerTaskType.render), помилка = м'яка підказка й нова спроба.
+   ========================================================== */
+const QUIZ_LEN = 5;
+
+function attPickTasks(n) {
+  const all = COURSES.filter((c) => !c.hidden && !c.placeholder && (typeof c.task === 'function' || c.lazy));
+  const played = all.filter((c) => levelStars(c.id) > 0).sort(() => Math.random() - 0.5);
+  const rest = all.filter((c) => !played.includes(c)).sort(() => Math.random() - 0.5);
+  const order = played.concat(rest);
+  const list = [];
+  for (let i = 0; list.length < n && order.length; i++) list.push(order[i % order.length]);
+  /* підрівень — серед відкритих (лише перші 3, щоб питання були доречні) */
+  return list.map((c) => {
+    const open = []; for (let k = 1; k <= Math.min(3, subsOf(c.id)); k++) if (isUnlocked(c.id, k)) open.push(k);
+    return { course: c.id, sub: pick(open.length ? open : [1]), idx: rnd(0, tasksOf(c.id) - 1) };
+  });
+}
+
+function attBuildTask(spec) {
+  return loadCourse(spec.course).then(() => ({ course: spec.course, sub: spec.sub, task: makeTask(spec.course, spec.sub, spec.idx, new Set()) }));
+}
+
+/* сходинка 3 */
+function attStepRetry() {
+  const pool = ATT.recent.length > 1 ? ATT.recent.slice(0, -1) : ATT.recent;     // не саме останнє
+  if (!pool.length) { attStepQuiz(1); return; }                                   // нічого не пройдено — одне питання з уроків
+  attQuizOpen({ say: calmLine('calm3', 'Допоможи мені розв’язати це завдання!'), items: [pick(pool)], kind: 'retry' });
+}
+
+/* сходинка 4 */
+function attStepQuiz(n) {
+  const specs = attPickTasks(n || QUIZ_LEN);
+  if (!specs.length) { attStepEffect(); return; }
+  Promise.all(specs.map(attBuildTask)).then((items) => attQuizOpen({ say: calmLine('calm4', 'Вікторина! Тільки питання.'), items, kind: 'quiz' }))
+    .catch(() => attStepEffect());                                                // розділ не завантажився — просто ефект
+}
+
+function attQuizOpen(opts) {
+  if (ATT.busy) return;
+  ATT.busy = true;
+  const items = opts.items;
+  let idx = 0, tries = 0, locked = false;
+  const root = document.createElement('div');
+  root.id = 'calm-quiz'; root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true');
+  root.innerHTML = '<div class="cq-card"><div class="cq-head"><span class="cq-ico"></span><div class="home-bubble cq-bubble"></div></div>' +
+    '<div class="progress cq-prog"></div><p class="task-text cq-text"></p><div class="task-visual cq-visual" aria-hidden="true"></div><div class="task-media cq-media" hidden></div>' +
+    '<div class="answers cq-answers"></div><p class="hint-text cq-hint"></p><button type="button" class="mini-btn cq-skip">⏭ Пізніше</button></div>';
+  document.body.appendChild(root);
+  const q = (s) => root.querySelector(s);
+  q('.cq-ico').textContent = calmIcon();
+  const speak = (t) => { const b = q('.cq-bubble'); b.textContent = t; b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); };
+  const close = (done) => {
+    stopTaskAudio();
+    root.remove(); ATT.busy = false; ATT.stamps = [];
+    if (done) { ATT.level = 0; showCalmBubble(opts.kind === 'quiz' ? calmLine('calmEnd', 'Браво!') : cn(lineOf(VOICE.praise)), true); celebrate(null, true); SFX.win(); }
+  };
+  q('.cq-skip').hidden = true;
+  q('.cq-skip').addEventListener('click', () => close(false));
+  speak(opts.say);
+
+  const show = () => {
+    const it = items[idx], t = it.task, ty = taskTypeOf(t);
+    tries = 0; locked = false;
+    q('.cq-prog').innerHTML = items.map((_, i) => `<span class="dot${i < idx ? ' done' : i === idx ? ' current' : ''}"></span>`).join('');
+    q('.cq-prog').hidden = items.length < 2;
+    q('.cq-text').textContent = t.text;
+    q('.cq-visual').innerHTML = t.visual || '';
+    renderTaskMedia(t, q('.cq-media'));
+    q('.cq-hint').textContent = '';
+    const box = q('.cq-answers');
+    box.innerHTML = ''; box.className = 'answers cq-answers';
+    if (!ty) { console.error('Невідомий тип завдання: ' + t.type); next(); return; }
+    ty.render(box, t, { submit: (value, el) => {
+      if (locked) return;
+      const ok = ty.check ? ty.check(t, value) : String(value) === String(t.correct);
+      if (ok) {
+        locked = true;
+        if (ty.correct) ty.correct(box, t, el);
+        if (ty.lock) ty.lock(box);
+        SFX.correct(); celebrate(el, false);
+        setTimeout(next, 1100);
+        if (idx + 1 < items.length) speak(calmLine('calmQ', 'Чудово!'));
+      } else {
+        tries++; SFX.soft();
+        if (ty.wrong) ty.wrong(box, t, tries, el);
+        q('.cq-hint').textContent = t.hintText || '';
+        speak(cn(lineOf(tries >= 3 ? VOICE.wrong3 : tries === 1 ? VOICE.wrong1 : VOICE.wrong2)));
+      }
+    } });
+    if (idx >= 1) q('.cq-skip').hidden = false;
+  };
+  const next = () => { idx++; if (idx >= items.length) close(true); else show(); };
+  show();
 }
 
 /* ==========================================================
@@ -3342,6 +3501,7 @@ function handleCorrect(btn) {
   $('hint-text').textContent = '';
 
   if (G.tries === 0) G.firstTry++;
+  Hooks.emit('task:done', { course: G.level, sub: G.sub, task: G.task });
   SFX.correct();
   setTimeout(() => SFX.coin(), 380);
   say(lineOf(VOICE.praise));

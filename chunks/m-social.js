@@ -316,6 +316,9 @@ function renderMeMenu() {
   m.appendChild(famText('hr', 'dd-sep', ''));
   m.appendChild(famText('div', 'dd-title', '🎨 Колір сайту'));
   m.appendChild(themePickerRow());
+  m.appendChild(famText('hr', 'dd-sep', ''));
+  m.appendChild(item('🔄', 'Оновити гру', () => forceUpdate()));
+  m.appendChild(famText('div', 'dd-ver', 'Версія гри: ' + APP_VERSION));
 }
 
 function famAvatarPicker(selected, onPick) {
